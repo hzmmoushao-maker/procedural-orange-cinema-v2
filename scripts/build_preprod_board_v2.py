@@ -98,11 +98,11 @@ IP_FORMS: dict[str, dict[str, str]] = {
         "badge_fg": "#FFFFFF",
         "icon": "2D",
     },
-    "head_hand": {
-        "label": "大头小手",
+    "pixel_2d": {
+        "label": "像素小人",
         "badge_bg": "#EAEAEA",
         "badge_fg": "#141414",
-        "icon": "H+H",
+        "icon": "PX",
     },
     "voxel_3d": {
         "label": "3D体素",
@@ -130,9 +130,16 @@ IP_FORM_ALIASES: dict[str, str] = {
     "2d_actor": "2d_interact",
     "2d": "2d_interact",
     "2d交互": "2d_interact",
-    "head_hand": "head_hand",
-    "big_head_small_hand": "head_hand",
-    "大头小手": "head_hand",
+    "pixel_2d": "pixel_2d",
+    "pixel": "pixel_2d",
+    "pixel_actor": "pixel_2d",
+    "ip_pixel_actor": "pixel_2d",
+    "像素小人": "pixel_2d",
+    "2d像素": "pixel_2d",
+    "2d像素小人": "pixel_2d",
+    "head_hand": "pixel_2d",
+    "big_head_small_hand": "pixel_2d",
+    "大头小手": "pixel_2d",
     "voxel_3d": "voxel_3d",
     "3d_voxel": "voxel_3d",
     "voxel": "voxel_3d",
@@ -427,7 +434,7 @@ def _prepare_board_data(spec: dict[str, Any], spec_dir: Path, thumbs_dir: Path) 
 
         is_2d_25d = (
             modality in ("motion_2d", "source_doc", "footage")
-            or ip_form in ("2d_interact", "head_hand", "corner_pip")
+            or ip_form in ("2d_interact", "pixel_2d", "corner_pip")
             or bool(b.get("cameraMove") or b.get("camera_move"))
         )
 
@@ -497,7 +504,7 @@ def _prepare_board_data(spec: dict[str, Any], spec_dir: Path, thumbs_dir: Path) 
                 row["note"] = row["purpose"]
             kind_l = str(row.get("kind") or "").lower()
             stat_l = str(row.get("status") or "").lower()
-            if kind_l in ("ip_2d_bespoke", "ip_head_hand", "ip_pip_badge") or stat_l == "needs_keying":
+            if kind_l in ("ip_2d_bespoke", "ip_pixel_actor", "ip_head_hand", "ip_pip_badge") or stat_l == "needs_keying":
                 bucketed["pending_ip_cutouts"].append(row)
             elif kind_l in ("ip_voxel_rig", "ai_clip_slot"):
                 bucketed["voxel_and_ai_slots"].append(row)
@@ -549,7 +556,7 @@ def _prepare_board_data(spec: dict[str, Any], spec_dir: Path, thumbs_dir: Path) 
     # Backwards-compat: route legacy pending_gen items cleanly if v2 keys were omitted
     for item in raw_assets.get("pending_gen") or []:
         kind_l = str(item.get("kind") or "").lower()
-        if any(tok in kind_l for tok in ("2d", "cutout", "ip", "sprite", "hand")):
+        if any(tok in kind_l for tok in ("2d", "cutout", "ip", "sprite", "hand", "pixel")):
             cutout_raw.append(item)
         else:
             slot_raw.append(item)
@@ -1522,43 +1529,43 @@ def _run_self_test() -> None:
             "duration_s": 24.0,
             "theme": "dark_studio",
             "accent_hex": "#F25114",
-            "creativeThesis": "亮纸推理与暗棚空间交替，视频底幕穿插磨砂抽屉，2D/大头小手/3D体素/PIP 协同演绎。",
+            "creativeThesis": "亮纸与暗棚交替，视频底幕穿插磨砂抽屉，2D/像素小人/3D体素/PIP 协同演绎。",
             "beats": [
                 {
                     "id": "B01", "start_s": 0.0, "end_s": 4.0,
                     "backdrop": "daylight_paper", "ipForm": "2d_interact", "modality": "motion_2d",
-                    "cameraMove": "CAM_CARD_TOUR", "ipInteraction": "捏卡脱手飞屏",
+                    "cameraMove": "CAM_CARD_TOUR", "ipInteraction": "锚点道具递送飞屏",
                     "title": "开篇双卡推拉", "vo": "先把两张核心机制卡推到眼前。",
                     "visualNote": "亮纸世界全景推近卡1再横摇至卡2。", "previewImage": str(card_png),
                 },
                 {
                     "id": "B02", "start_s": 4.0, "end_s": 8.0,
-                    "backdrop": "daylight_paper", "ipForm": "head_hand", "modality": "source_doc",
-                    "cameraMove": "CAM_MACRO_DOC", "ipInteraction": "小手抓公式高亮条",
-                    "title": "论文微距画线", "vo": "原文这一句其实藏着关键限制。",
-                    "visualNote": "斜角透视俯仰扫描论文页面并正片叠底橙色高亮。",
+                    "backdrop": "daylight_paper", "ipForm": "pixel_2d", "modality": "source_doc",
+                    "cameraMove": "CAM_MACRO_DOC", "ipInteraction": "像素小人指点高亮条",
+                    "title": "文献微距画线", "vo": "原文这一句其实藏着关键限制。",
+                    "visualNote": "斜角透视俯仰扫描页面并正片叠底橙色高亮。",
                     "previewImage": str(paper_png), "highlightRect": [0.11, 0.38, 0.70, 0.08],
                     "translateZh": "斜角画线高亮后原地翻转为中文结论",
                 },
                 {
                     "id": "B03", "start_s": 8.0, "end_s": 12.0,
                     "backdrop": "dark_studio", "ipForm": "2d_interact", "modality": "motion_2d",
-                    "cameraMove": "CAM_WHIP_PAN", "ipInteraction": "扒窗探头甩镜入场",
-                    "title": "暗棚甩镜转场", "vo": "切进暗色演播室拆解底层瓶颈。",
+                    "cameraMove": "CAM_WHIP_PAN", "ipInteraction": "Z3前景遮挡甩镜入场",
+                    "title": "暗棚甩镜转场", "vo": "切进暗色演播室拆解底层结构。",
                     "visualNote": "高速甩镜带残影切入暗棚结构面板。",
                 },
                 {
                     "id": "B04", "start_s": 12.0, "end_s": 16.0,
                     "backdrop": "dark_studio", "ipForm": "voxel_3d", "modality": "3d_drama",
-                    "cameraMove": "CAM_CRASH_PORTAL", "ipInteraction": "体素机芯穿过橙色传送门",
-                    "title": "3D 体素穿门急推", "vo": "直接钻进算力核心机房看内部结构。",
-                    "visualNote": "1.0x 急速穿门推入 2.3x 体素核心。",
+                    "cameraMove": "CAM_CRASH_PORTAL", "ipInteraction": "体素角色穿过橙色传送门",
+                    "title": "3D 体素穿门急推", "vo": "直接钻进核心结构层级。",
+                    "visualNote": "1.0x 急速穿门推入 2.3x 体素舞台。",
                 },
                 {
                     "id": "B05", "start_s": 16.0, "end_s": 20.0,
                     "backdrop": "video_backdrop", "ipForm": "corner_pip", "modality": "footage",
                     "cameraMove": "CAM_SCREEN_DRAWER", "ipInteraction": "右下角 PIP 点头 + 指出抽屉",
-                    "title": "发布会底幕 + 原理抽屉", "vo": "看官方发布会演示，同时右侧滑出原理抽屉。",
+                    "title": "演示底幕 + 原理抽屉", "vo": "看实操演示，同时右侧滑出原理抽屉。",
                     "visualNote": "视频底幕聚光压暗周围，右侧滑出磨砂原理抽屉。",
                     "sourceVideo": str(footage_mp4), "videoTimeS": 0.6,
                     "spotlightRect": [0.16, 0.19, 0.42, 0.39], "speed": 2.0,
@@ -1567,26 +1574,26 @@ def _run_self_test() -> None:
                     "id": "B06", "start_s": 20.0, "end_s": 24.0,
                     "backdrop": "daylight_paper", "ipForm": "exit", "modality": "motion_2d",
                     "cameraMove": "CAM_HORIZON_SCROLL", "ipInteraction": "IP 退场留白，地平线视差收尾",
-                    "title": "地平线视差收束", "vo": "最终所有指标收敛成一条简洁结论线。",
+                    "title": "地平线视差收束", "vo": "最终所有线索收敛成一条简洁结论线。",
                     "visualNote": "IP 退场，纯文字与地平线视差横轨收尾。",
                 },
             ],
             "assets": {
                 "ready_user": [
-                    {"name": "IP Master Turnaround", "kind": "ip_master", "path": "assets/ip/master/turnaround.png", "note": "已锁定的角色三视图主母版"},
-                    {"name": "Demo Keynote Clip", "kind": "video_backdrop", "path": str(footage_mp4), "note": "用户提供实录切片"},
+                    {"name": "IP Master Turnaround", "kind": "ip_master", "path": "assets/ip/master/turnaround_sheet.jpg", "note": "已锁定的角色三视图主母版"},
+                    {"name": "Demo Clip", "kind": "video_backdrop", "path": str(footage_mp4), "note": "用户提供实录切片"},
                 ],
                 "collected_web": [
-                    {"name": "Original Paper Figure 2", "sourceUrl": "https://arxiv.org/abs/2401.00001", "path": str(paper_png), "note": "待确认页眉裁切"},
-                    {"name": "Product Keynote Backdrop", "sourceUrl": "https://example.org/keynote", "note": "官方发布片段 01:12-01:18"},
+                    {"name": "Primary Source Page", "sourceUrl": "https://example.org/source", "path": str(paper_png), "note": "待确认页眉裁切"},
+                    {"name": "Reference Video Backdrop", "sourceUrl": "https://example.org/video", "note": "参考实录片段"},
                 ],
                 "pending_ip_cutouts": [
-                    {"name": "B01 捏卡飞屏姿势", "targetBeat": "B01", "pose": "双手前伸捏卡片然后松手仰视", "keyTarget": "#00FF00 纯绿幕抠像", "anchorProp": "CARD 1 右上角锚点", "status": "待生图"},
-                    {"name": "B02 大头小手抓公式", "targetBeat": "B02", "pose": "特写大头+小手捏住橙色高亮条", "keyTarget": "#00FF00 绿幕抠像", "anchorProp": "highlightRect 左缘", "status": "待生图"},
-                    {"name": "B03 扒窗探头动作", "targetBeat": "B03", "pose": "单手扒住面板边缘探半颗头", "keyTarget": "#00FF00 绿幕抠像", "anchorProp": "面板左侧竖边", "status": "待生图"},
+                    {"name": "B01 交互递送姿势", "targetBeat": "B01", "pose": "双手托举交互卡并衔接锚点", "keyTarget": "#00FF00 纯绿幕抠像", "anchorProp": "CARD 1 右上角锚点", "status": "待生图"},
+                    {"name": "B02 像素小人指点动作", "targetBeat": "B02", "kind": "ip_pixel_actor", "pose": "pixel_2d point/reach 贴近高亮区域", "keyTarget": "engine/pixel_ip_rig.js", "anchorProp": "highlightRect 左缘", "status": "就绪"},
+                    {"name": "B03 前景遮挡入场", "targetBeat": "B03", "pose": "单手搭住面板边缘并构成 Z3 遮挡", "keyTarget": "#00FF00 绿幕抠像", "anchorProp": "面板左侧竖边", "status": "待生图"},
                 ],
                 "voxel_and_ai_slots": [
-                    {"name": "B04 体素机芯穿门", "targetBeat": "B04", "engine": "Three.js / Blender Voxel", "duration_s": 4.0, "prompt": "体素机芯在橙色传送门前急速穿门推进", "status": "待搭建"},
+                    {"name": "B04 体素穿门舞台", "targetBeat": "B04", "engine": "Three.js / Blender Voxel", "duration_s": 4.0, "prompt": "体素角色在橙色传送门前穿门推进", "status": "待搭建"},
                     {"name": "B05 AI 短演绎备用槽", "targetBeat": "B05", "engine": "Flow / Omni Flash 1.2", "duration_s": 3.0, "prompt": "首帧对齐暗棚桌面，橙光扫过玻璃棱镜", "status": "可选槽位"},
                 ],
             },
@@ -1603,6 +1610,8 @@ def _run_self_test() -> None:
 
         assert summary["beat_count"] == 6
         assert len(summary["auto_extracted_thumbs"]) == 1
+        assert IP_FORM_ALIASES["head_hand"] == "pixel_2d"
+        assert IP_FORM_ALIASES["大头小手"] == "pixel_2d"
 
         # Verify standalone interactive CSS-3D preview controls + keyframes + 4 asset columns
         for needle in (
@@ -1614,8 +1623,8 @@ def _run_self_test() -> None:
             "cam-screen-drawer",
             "cam-horizon-scroll",
             "亮纸", "暗棚", "视频底幕",
-            "2D交互", "大头小手", "3D体素", "角落PIP", "退场",
-            "捏卡脱手飞屏", "小手抓公式高亮条",
+            "2D交互", "像素小人", "3D体素", "角落PIP", "退场",
+            "锚点道具递送飞屏", "像素小人指点高亮条",
             "✅ 已就绪素材",
             "🌐 已搜集图文与视频底幕",
             "✂️ 待生成 2D IP 交互抠图清单",

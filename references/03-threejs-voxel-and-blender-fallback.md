@@ -7,7 +7,7 @@ V2 keeps 3D fast and frictionless by default, while keeping cinema-grade raytrac
 - **Runtime**: Local `assets/vendor/three.module.min.js` + `engine/voxel_character.js`.
 - **When to Use**:
   - Minecraft-style blocky **3D Voxel White Hair Boy** (`ipForm: "voxel_3d"`), with procedural walk/idle/point/jump cycles and held Blaze Orange props.
-  - **Seamless `3D ↔ 2D` Spatial Folding**: Camera starts in 3D orbit around a voxel rig or 3D server/card stack, then flattens smoothly (`orbit_fold`) into the `6000×4000` 2.5D tabletop without a jarring hard cut.
+  - **Seamless `pixel_2d ↔ voxel_3d` & `3D ↔ 2D` Spatial Folding**: `pixel_2d` and `voxel_3d` share identical White Hair Boy visual DNA, and the camera can orbit a 3D stage prop or voxel rig before flattening smoothly (`orbit_fold`) into the `6000×4000` 2.5D tabletop without a jarring hard cut.
   - Fast iteration: renders directly in Chromium/headless WebGL at `60fps` with zero Blender scene-build overhead.
 
 ## Flagship Fallback: Blender 4.5 (`engine3d: "blender"`)

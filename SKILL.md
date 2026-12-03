@@ -3,7 +3,7 @@ name: procedural-orange-cinema-v2
 description: >-
   Direct, choreograph, and render 16:9 (1920x1080 default; responsive 3:4 & 9:16) visual
   explainers driven by One IP DNA -> Four Unified Forms (2D interactive actor, voice-reactive
-  PiP badge, head+hand rig, Minecraft-style 3D voxel), Virtual 2.5D Optical Camera on a
+  PiP badge, 2D pixel-art actor, Minecraft-style 3D voxel), Virtual 2.5D Optical Camera on a
   6000x4000 tabletop, Blaze Orange #F25114 across 3 switchable studio worlds (daylight_paper,
   dark_studio, video_backdrop), Playable Pre-Prod Board + 20s Animatic Gate, and strict
   *_draft.mp4 -> audit_render.py --promote-to *_final.mp4 QA.
@@ -11,7 +11,7 @@ description: >-
 
 # Procedural Orange Cinema V2
 
-Build deterministic visual essays (`Frame(n) = render(t = n / fps)`) where **one recognizable IP** physically interacts with **2.5D UI, real documents, and 3D stages** under a **living optical camera** — never static `1.0x` tripod PPTs, stiff standing-around sprites ("站桩"), depressing flat-black voids, or rigid percentage quotas.
+Build deterministic visual essays (`Frame(n) = render(t = n / fps)`) where **one recognizable IP** physically interacts with **2.5D UI, real documents, and 3D stages** under a **living optical camera** — never static `1.0x` tripod PPTs, stiff standing-around sprites ("站桩"), flat-black voids, or rigid percentage quotas.
 
 ## Core V2 Constitution (Zero Rigid Quotas)
 
@@ -20,10 +20,10 @@ Build deterministic visual essays (`Frame(n) = render(t = n / fps)`) where **one
   - **Blaze Orange `#F25114`** (`terracotta #D8481D` opt-in) across **`daylight_paper`** (warm macro paper `#EFECE5`), **`dark_studio`** (warm charcoal `#161514`, zero flat-black void), and **`video_backdrop`** (dimmed/softened real product or keynote video). Switch naturally per beat; **zero rigid ratio quotas**.
 - **One IP DNA → Four Unified Forms** ([01](./references/01-ip-four-forms-and-interaction.md)):
   - Master anchor in `assets/ip/master/` (`White Hair Boy`: messy silver-white hair, deadpan tired icy-blue eyes, coral blush, black hoop earrings, oversized white tee with black collar/sleeves; face & hair locked `1:1`).
-  - **`2d_actor/`**: Bespoke UI-interactive poses (`垫图 → 绿幕生图 → key_sprite.py`) + **real VO 4-state lip-sync (`mouth_{closed,small,open,wide_o}.png`) & pixel-exact natural blinking (`*_blink.png`)** via `scripts/extract_lipsync.py`, `scripts/build_ip_lipsync_rig.py`, and `createSpeaking2DActor` (never stiff standing-around or frozen silent mouths).
-  - **`pip_badge/`**: 8-expression circular voice-reactive corner avatar with **live talking mouth overlay + jaw squash-stretch + natural blinking + 4 audio bars** (only when helpful for dense screencasts; exits cleanly when not needed).
-  - **`head_hand/`**: **Unified procedural hand-wobbled ink-outline chibi mascot** ("白发团子" — single cohesive silhouette in `engine/head_hand_rig.js` + Python twin `scripts/draw_mascot_outline.py` with gaze tracking, blinking, 4-state talking mouth, and elastic stretchy arms; **HARD BAN** on pasting a raster anime head onto a stickman torso).
-  - **`voxel_3d/`**: Minecraft-style blocky 3D voxel White Hair Boy (`engine/voxel_character.js` in Three.js with live pixel lip-sync & blinking, or one-switch upgrade to `scripts/voxel_blender.py` in Blender 4.5).
+  - **`2d_actor/` (`2d_interactive`)**: Bespoke UI-interactive poses (`垫图 → 绿幕生图 → key_sprite.py`) + **real VO 4-state lip-sync (`mouth_{closed,small,open,wide_o}.png`) & pixel-exact natural blinking (`*_blink.png`)** via `scripts/extract_lipsync.py`, `scripts/build_ip_lipsync_rig.py`, and `createSpeaking2DActor` (never stiff standing-around or frozen silent mouths).
+  - **`pip_badge/` (`pip_badge`)**: 8-expression circular voice-reactive corner avatar with **live talking mouth overlay + jaw squash-stretch + natural blinking + 4 audio bars** (only when helpful for dense screencasts; exits cleanly when not needed).
+  - **`pixel_2d` (`engine/pixel_ip_rig.js`)**: **Crisp nearest-neighbor 2D Pixel-Art White Hair Boy** with balanced retro-indie chibi pixel proportions, live 4-state talking mouth, natural pixel blinking, gaze tracking, walk/point/hold/reach animations, swappable accessories & Blaze Orange pixel props — visually bridging cleanly into `voxel_3d`.
+  - **`voxel_3d/` (`voxel_3d`)**: Minecraft-style blocky 3D voxel White Hair Boy (`engine/voxel_character.js` in Three.js with live pixel lip-sync & blinking, or one-switch upgrade to `scripts/voxel_blender.py` in Blender 4.5).
 - **Virtual 2.5D Optical Camera** ([02](./references/02-camera25d-and-three-backdrops.md)): `engine/camera25d.js` on a `6000×4000` world tabletop with real push/pull/pan/tilt/whip-pan/crash-zoom/DOF + multi-subframe shutter blur (`scripts/render_25d_stage.py`) + spring overshoot. **Ban `1.0x` static tripod slideshows.**
 - **Dual 3D Engine Strategy** ([03](./references/03-threejs-voxel-and-blender-fallback.md)): Fast Three.js (`assets/vendor/three.module.min.js` + `engine/voxel_character.js`) for stylized 3D & `3D ↔ 2D` spatial folding; Blender 4.5 (`scripts/blender_kit.py` + `scripts/voxel_blender.py` with inverse-AgX `#F25114` grade) on demand for flagship lighting/physics.
 - **Real Assets, Drawer & AI Clips** ([05](./references/05-real-assets-drawer-and-ai-clips.md)): Screencast packaging with `<FrostedTheoryDrawer>`, searched doc oblique highlight + EN→ZH morph, and bounded 2–4s **Google Flow / Omni Flash 1.2** clips (expressive drama/natural motion only — **never** exact Chinese text, charts, or code).
@@ -31,7 +31,7 @@ Build deterministic visual essays (`Frame(n) = render(t = n / fps)`) where **one
 
 ## Production Workflow (Zero-Bluff Gates)
 
-1. **Stage 0 — Intake & Source Collection**: Confirm aspect (`16:9` default), studio world mix, language, and subtitles (`none` default). Audit user files, proactively search missing real docs/keynote videos, and align `words.json` via [transcribe_align.py](./scripts/transcribe_align.py).
+1. **Stage 0 — Intake & Source Collection**: Confirm aspect (`16:9` default), studio world mix, language, and subtitles (`none` default). Audit user files, proactively search missing primary sources/videos, and align `words.json` via [transcribe_align.py](./scripts/transcribe_align.py).
 2. **Stage 1A — Creative Interrogation (STOP)**: Answer the 4 Creative Questions + per-beat IP Interaction & Camera Plan ([04](./references/04-preprod-board-and-animatic.md)). Pause for user sign-off.
 3. **Stage 1B — Playable Pre-Prod Board (STOP)**: Author `storyboard.json` ([storyboard.schema.json](./resources/storyboard.schema.json)), run `scripts/build_preprod_board_v2.py` (live playable 2.5D camera previews + 4-column asset/keying/AI-slot matrix), show via `html_render`.
 4. **Stage 1C — 20s Low-Res Animatic Gate (STOP)**: Run `scripts/animatic_preview.py` to prove full-film camera vitality and VO rhythm before HD rendering.

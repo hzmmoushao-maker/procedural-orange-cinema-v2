@@ -62,9 +62,16 @@ IP_FORM_ALIASES: dict[str, tuple[str, str]] = {
     "2d_actor": ("2d_interact", "2D交互"),
     "2d": ("2d_interact", "2D交互"),
     "2d交互": ("2d_interact", "2D交互"),
-    "head_hand": ("head_hand", "大头小手"),
-    "big_head_small_hand": ("head_hand", "大头小手"),
-    "大头小手": ("head_hand", "大头小手"),
+    "pixel_2d": ("pixel_2d", "像素小人"),
+    "pixel": ("pixel_2d", "像素小人"),
+    "pixel_actor": ("pixel_2d", "像素小人"),
+    "ip_pixel_actor": ("pixel_2d", "像素小人"),
+    "像素小人": ("pixel_2d", "像素小人"),
+    "2d像素": ("pixel_2d", "像素小人"),
+    "2d像素小人": ("pixel_2d", "像素小人"),
+    "head_hand": ("pixel_2d", "像素小人"),
+    "big_head_small_hand": ("pixel_2d", "像素小人"),
+    "大头小手": ("pixel_2d", "像素小人"),
     "voxel_3d": ("voxel_3d", "3D体素"),
     "3d_voxel": ("voxel_3d", "3D体素"),
     "voxel": ("voxel_3d", "3D体素"),
@@ -383,12 +390,14 @@ def _draw_dynamic_reticle_and_ip(
             cv2.circle(frame, (ix, iy), rad, (22, 22, 22), -1)
             cv2.circle(frame, (ix, iy), rad, BLAZE_ORANGE_BGR, 3)
             cv2.putText(frame, "PIP", (ix - 18, iy + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (255, 255, 255), 2)
-        elif ip_form == "head_hand":
+        elif ip_form == "pixel_2d":
             ix = int(w * (0.24 + 0.14 * math.sin(p * math.pi)))
             iy = int(h * 0.64)
-            cv2.circle(frame, (ix, iy), 26, BLAZE_ORANGE_BGR, -1)
-            cv2.circle(frame, (ix + 38, iy + 8), 11, (255, 255, 255), -1)
-            cv2.putText(frame, "H+H", (ix - 18, iy + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 2)
+            # Crisp blocky pixel-art character proxy
+            cv2.rectangle(frame, (ix - 18, iy - 28), (ix + 18, iy + 2), (236, 239, 244), -1)
+            cv2.rectangle(frame, (ix - 18, iy - 28), (ix + 18, iy + 2), BLAZE_ORANGE_BGR, 2)
+            cv2.rectangle(frame, (ix - 14, iy + 2), (ix + 14, iy + 26), BLAZE_ORANGE_BGR, -1)
+            cv2.putText(frame, "PX", (ix - 12, iy - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (22, 21, 20), 2)
         elif ip_form == "voxel_3d":
             ix = int(w * 0.50)
             iy = int(h * (0.54 - 0.04 * math.sin(p * math.pi)))
@@ -652,11 +661,11 @@ def _run_self_test() -> None:
             "aspect": "16:9",
             "duration_s": 6.0,
             "beats": [
-                {"id": "B01", "start_s": 0.0, "end_s": 1.2, "backdrop": "daylight_paper", "ipForm": "2d_interact", "cameraMove": "CAM_CARD_TOUR", "ipInteraction": "捏卡推近", "vo": "开篇亮纸双卡推拉。"},
-                {"id": "B02", "start_s": 1.2, "end_s": 2.4, "backdrop": "daylight_paper", "ipForm": "head_hand", "cameraMove": "CAM_MACRO_DOC", "ipInteraction": "小手抓公式", "vo": "微距斜角高亮核心结论。"},
-                {"id": "B03", "start_s": 2.4, "end_s": 3.6, "backdrop": "dark_studio", "ipForm": "2d_interact", "cameraMove": "CAM_WHIP_PAN", "ipInteraction": "扒窗探头甩镜", "vo": "甩镜切入暗色演播室。"},
+                {"id": "B01", "start_s": 0.0, "end_s": 1.2, "backdrop": "daylight_paper", "ipForm": "2d_interact", "cameraMove": "CAM_CARD_TOUR", "ipInteraction": "锚点道具推近", "vo": "开篇亮纸双卡推拉。"},
+                {"id": "B02", "start_s": 1.2, "end_s": 2.4, "backdrop": "daylight_paper", "ipForm": "pixel_2d", "cameraMove": "CAM_MACRO_DOC", "ipInteraction": "像素小人指点高亮", "vo": "微距斜角高亮核心结论。"},
+                {"id": "B03", "start_s": 2.4, "end_s": 3.6, "backdrop": "dark_studio", "ipForm": "2d_interact", "cameraMove": "CAM_WHIP_PAN", "ipInteraction": "Z3前景遮挡甩镜", "vo": "甩镜切入暗色演播室。"},
                 {"id": "B04", "start_s": 3.6, "end_s": 4.8, "backdrop": "video_backdrop", "ipForm": "corner_pip", "cameraMove": "CAM_SCREEN_DRAWER", "ipInteraction": "角落PIP指出抽屉", "vo": "视频底幕滑出磨砂原理抽屉。"},
-                {"id": "B05", "start_s": 4.8, "end_s": 6.0, "backdrop": "dark_studio", "ipForm": "voxel_3d", "cameraMove": "CAM_CRASH_PORTAL", "ipInteraction": "3D体素穿门", "vo": "穿门直达算力核心收束。"},
+                {"id": "B05", "start_s": 4.8, "end_s": 6.0, "backdrop": "dark_studio", "ipForm": "voxel_3d", "cameraMove": "CAM_CRASH_PORTAL", "ipInteraction": "3D体素穿门", "vo": "穿门直达核心层级收束。"},
             ],
         }
         board_p = tmp_dir / "board.json"

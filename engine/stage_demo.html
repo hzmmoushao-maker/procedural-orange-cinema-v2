@@ -227,7 +227,7 @@
 
     <div id="hud-tag" class="hud-tag">
       <span class="hud-dot"></span>
-      <span id="hud-label">DAYLIGHT PAPER · 2.5D CAMERA + HEAD-HAND</span>
+      <span id="hud-label">DAYLIGHT PAPER · 2.5D CAMERA + PIXEL IP</span>
     </div>
   </div>
 
@@ -247,7 +247,7 @@
       applyDepthBlur,
     } from './camera25d.js';
     import { createBackdropLayer } from './backdrops.js';
-    import { createHeadHandActor } from './head_hand_rig.js';
+    import { createPixelActor } from './pixel_ip_rig.js';
     import {
       createInteractiveZSandwich,
       animatePropHandoff,
@@ -294,7 +294,7 @@
     `;
     sandwich.backPlane.appendChild(bgMarkerCard);
 
-    // Plane 2 (z = 0): Unified 陈与小金-style Procedural Outline Mascot ("白发团子")
+    // Plane 2 (z = 0): Crisp 2D Pixel-Art White Hair Boy ("像素风白发少年")
     const IP_PIP_MAP = {
       deadpan: '../assets/ip/pip_badge/neutral_avatar.png',
       neutral: '../assets/ip/pip_badge/neutral_avatar.png',
@@ -302,10 +302,10 @@
       surprised: '../assets/ip/pip_badge/surprised_avatar.png',
       smirk: '../assets/ip/pip_badge/faint_smile_avatar.png',
     };
-    const actor = createHeadHandActor(sandwich.ipBodyPlane, {
-      x: 2660,
-      y: 2240,
-      scale: 1.32,
+    const actor = createPixelActor(sandwich.ipBodyPlane, {
+      x: 2710,
+      y: 2215,
+      scale: 1.42,
       expression: 'deadpan',
     });
     sandwich.bindActor(actor);
@@ -515,34 +515,36 @@
       let camState = null;
 
       if (eff.mode === 'daylight_card') {
-        hudLabelEl.textContent = 'BEAT 01 // DAYLIGHT PAPER · 2.5D CAMERA + HEAD-HAND Z-SANDWICH';
+        hudLabelEl.textContent = 'BEAT 01 // DAYLIGHT PAPER · 2.5D CAMERA + PIXEL IP Z-SANDWICH';
         if (backdrop.mode !== 'daylight_paper') backdrop.setMode('daylight_paper');
         camState = evaluateCameraTrack(tracks.tour, t);
         applyCameraToStage(stageEl, camState, currentAspect);
         sandwich.applyDOF(camState);
 
-        // Head-Hand White Hair Boy steps slightly & physically grips/points onto Card 1 edge in Plane 4
+        // Pixel White Hair Boy steps cleanly beside Card 1 & reaches with Blaze Orange pencil in Plane 4
         const reachProgress = springEase(clamp01((t - 0.10) / 0.42), 185, 16);
-        const handX = lerp(2760, 2892, reachProgress);
-        const handY = lerp(2120, 2028, reachProgress) + Math.sin(t * 4.2) * 3;
-        const walkP = t < 0.40 ? t * 14 : 0;
+        const handX = lerp(2780, 2848, reachProgress);
+        const handY = lerp(2115, 2078, reachProgress) + Math.sin(t * 4.2) * 3;
+        const walkP = t < 0.35 ? t * 14 : 0;
 
         actor.setPose({
-          x: lerp(2610, 2695, clamp01(t / 0.40)),
-          y: 2235,
-          scale: 1.32,
+          x: lerp(2645, 2715, clamp01(t / 0.35)),
+          y: 2215,
+          scale: 1.42,
+          pose: t < 0.35 ? 'walk' : 'point',
           expression: t > 1.25 ? 'smirk' : t > 0.78 ? 'skeptical' : 'deadpan',
           mouthState: (Math.floor(t * 6) % 3 === 0) ? 'open' : (Math.floor(t * 6) % 3 === 1 ? 'small' : 'closed'),
           rms: 0.62,
-          headTiltDeg: Math.sin(t * 2.5) * 3.5,
+          headTiltDeg: Math.sin(t * 2.5) * 2.5,
           walkPhase: walkP,
           idlePhase: t,
+          accessory: 'none',
           rightHandTarget: [handX, handY],
           rightHandMode: 'grip',
           prop: 'pencil',
           propSide: 'right',
           foregroundHandSide: 'right',
-          leftHandTarget: [2550, 2110 + Math.sin(t * 3) * 8],
+          leftHandTarget: [2655, 2128 + Math.sin(t * 3) * 4],
           leftHandMode: 'open',
         });
 
@@ -624,20 +626,22 @@
         applyCameraToStage(stageEl, camState, currentAspect);
         sandwich.applyDOF(camState);
 
-        // Head-Hand actor stands cleanly on the left side pointing toward the frosted drawer curve
-        const actorX = currentAspect === '16:9' ? 2860 : 2540;
-        const actorY = currentAspect === '16:9' ? 2290 : 2460;
-        const ptrX = currentAspect === '16:9' ? 3360 : 2840;
-        const ptrY = currentAspect === '16:9' ? 1960 : 2160;
+        // Pixel actor stands cleanly beside the blurred screencast pointing directly at the damped spring curve
+        const actorX = currentAspect === '16:9' ? 3500 : 2720;
+        const actorY = currentAspect === '16:9' ? 2165 : 2440;
+        const ptrX = currentAspect === '16:9' ? 3780 : 2980;
+        const ptrY = currentAspect === '16:9' ? 1850 : 2160;
         actor.setPose({
           x: actorX,
           y: actorY,
-          scale: currentAspect === '16:9' ? 1.38 : 1.24,
+          scale: currentAspect === '16:9' ? 1.48 : 1.32,
+          pose: 'point',
           expression: 'surprised',
           mouthState: 'wide_o',
           rms: 0.82,
           idlePhase: t,
-          rightHandTarget: [ptrX, ptrY + Math.sin(t * 4) * 10],
+          accessory: 'none',
+          rightHandTarget: [ptrX, ptrY + Math.sin(t * 4) * 8],
           rightHandMode: 'grip',
           prop: 'pointer',
           propSide: 'right',

@@ -1,5 +1,5 @@
 {
-  "$schema_version": "2.1",
+  "$schema_version": "2.2",
   "character": {
     "id": "white_hair_boy",
     "name": "White Hair Boy",
@@ -169,6 +169,16 @@
         "skeptical": "assets/ip/pip_badge/skeptical_avatar.png",
         "faint_smile": "assets/ip/pip_badge/faint_smile_avatar.png"
       },
+      "expressionHeadCrops": {
+        "neutral": "assets/ip/head_hand/neutral.png",
+        "yawning": "assets/ip/head_hand/yawning.png",
+        "drowsy": "assets/ip/head_hand/drowsy.png",
+        "embarrassed": "assets/ip/head_hand/embarrassed.png",
+        "annoyed": "assets/ip/head_hand/annoyed.png",
+        "surprised": "assets/ip/head_hand/surprised.png",
+        "skeptical": "assets/ip/head_hand/skeptical.png",
+        "faint_smile": "assets/ip/head_hand/faint_smile.png"
+      },
       "rigSpecs": {
         "neutral": {
           "path": "assets/ip/pip_badge/neutral_avatar.png",
@@ -252,18 +262,29 @@
         }
       }
     },
-    "head_hand": {
-      "description": "Minimal Big-Head + Code-Driven Elastic Sketchy Hands (engine/head_hand_rig.js) using the exact 8 White Hair Boy expression heads for fast playful physical UI manipulation.",
-      "rigModule": "engine/head_hand_rig.js",
-      "expressions": {
-        "neutral": "assets/ip/head_hand/neutral.png",
-        "yawning": "assets/ip/head_hand/yawning.png",
-        "drowsy": "assets/ip/head_hand/drowsy.png",
-        "embarrassed": "assets/ip/head_hand/embarrassed.png",
-        "annoyed": "assets/ip/head_hand/annoyed.png",
-        "surprised": "assets/ip/head_hand/surprised.png",
-        "skeptical": "assets/ip/head_hand/skeptical.png",
-        "faint_smile": "assets/ip/head_hand/faint_smile.png"
+    "pixel_2d": {
+      "description": "Crisp nearest-neighbor 2D Pixel-Art White Hair Boy (engine/pixel_ip_rig.js) with balanced retro-indie chibi pixel proportions, live 4-state talking mouth, natural pixel blinking, gaze tracking, walk/point/hold/reach animations, swappable accessories, and Blaze Orange pixel props — visually bridging cleanly into voxel_3d.",
+      "rigModule": "engine/pixel_ip_rig.js",
+      "rendering": "nearest-neighbor (image-rendering: pixelated)",
+      "animations": [
+        "idle",
+        "walk",
+        "point",
+        "hold",
+        "reach"
+      ],
+      "features": {
+        "talkingMouthStates": [
+          "closed",
+          "small",
+          "open",
+          "wide_o"
+        ],
+        "naturalBlink": true,
+        "gazeTracking": true,
+        "swappableAccessories": true,
+        "blazeOrangePixelProps": true,
+        "zSandwichSupport": true
       }
     },
     "voxel_3d": {

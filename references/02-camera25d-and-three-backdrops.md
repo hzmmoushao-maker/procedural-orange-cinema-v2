@@ -7,22 +7,22 @@ Flat `1.0x` static-frame slideshows kill visual momentum. Every beat runs inside
 - **Optical Realism**: Real perspective focal length, depth-of-field (`dofAperture`), spring-overshoot settling (`easing: "spring_overshoot"`), and **multi-subframe shutter motion blur** via `scripts/render_25d_stage.py` (`shutterBlur: true`).
 - **Responsive Framing**: Author coordinates on the `6000×4000` world canvas; `camera25d.js` adapts safe framing natively across:
   - **`16:9` (`1920×1080`)** — Default widescreen essay canvas
-  - **`3:4` (`1080×1440`)** — Vertical feed / Xiaohongshu / Bilibili vertical
-  - **`9:16` (`1080×1920`)** — Shorts / Reels / TikTok
+  - **`3:4` (`1080×1440`)** — Vertical feed layout
+  - **`9:16` (`1080×1920`)** — Full-height vertical short layout
 
 ## Three Switchable Studio Worlds (`resources/palette.tokens.json`)
 
-Signature accent is **Blaze Orange (`#F25114`)** (optional `terracotta #D8481D`). Switch studio worlds naturally per beat based on storytelling mood—**zero rigid percentage quotas** and **zero depressing flat-black `#000000` voids**:
+Signature accent is **Blaze Orange (`#F25114`)** (optional `terracotta #D8481D`). Switch studio worlds naturally per beat based on storytelling mood—**zero rigid percentage quotas** and **zero flat-black `#000000` voids**:
 
 1. **`daylight_paper`** — Warm Studio Macro Paper
    - Background `#EFECE5`, elevated card `#F7F5F0`, subtle grid `rgba(22, 21, 20, 0.06)`, ink `#161514`.
-   - Best for: editorial explainers, paper/document breakdowns, `head_hand` playful diagrams, crisp daytime clarity.
+   - Best for: editorial explainers, paper/document breakdowns, `pixel_2d` playful diagrams, crisp daytime clarity.
 2. **`dark_studio`** — Warm Charcoal Studio
    - Background `#161514`, elevated surface `#211F1D`, bevel `#2B2825`, ink `#EFECE5`.
-   - Best for: high-contrast code/terminal moments, dramatic reveals, glowing Blaze Orange `#F25114` telemetry, `voxel_3d` night/studio stages.
+   - Best for: high-contrast code/terminal moments, dramatic reveals, glowing Blaze Orange `#F25114` telemetry, `voxel_3d` studio stages.
 3. **`video_backdrop`** — Dimmed & Softened Real Product / Keynote Video
-   - Real product demo, keynote, or B-roll video running full-bleed behind a warm charcoal scrim (`rgba(22, 21, 20, 0.56)` + `6px` Gaussian blur), keeping foreground cards (`#F7F5F0` or `#211F1D`) and Blaze Orange highlights razor-sharp.
-   - Best for: product launches, AI model announcements, grounded real-world context.
+   - Real footage running full-bleed behind a warm charcoal scrim (`rgba(22, 21, 20, 0.56)` + `6px` Gaussian blur), keeping foreground cards (`#F7F5F0` or `#211F1D`) and Blaze Orange highlights razor-sharp.
+   - Best for: live demos, real-world footage context, grounded transitions.
 
 ## Camera Choreography Guidelines
 

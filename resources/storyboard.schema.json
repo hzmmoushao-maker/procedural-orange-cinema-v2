@@ -70,7 +70,7 @@
         },
         "ipStrategy": {
           "type": "string",
-          "description": "Stage 1A Question 3: How White Hair Boy's 4 forms (2d_interactive, head_hand, voxel_3d, pip_badge) physically interact with UI/props."
+          "description": "Stage 1A Question 3: How White Hair Boy's 4 forms (2d_interactive, pixel_2d, voxel_3d, pip_badge) physically interact with UI/props."
         },
         "cameraThesis": {
           "type": "string",
@@ -90,7 +90,7 @@
             "type": "string",
             "enum": [
               "ip_2d_bespoke",
-              "ip_head_hand",
+              "ip_pixel_actor",
               "ip_voxel_rig",
               "ip_pip_badge",
               "source_doc",
@@ -147,7 +147,7 @@
           },
           "ipForm": {
             "type": "string",
-            "enum": ["2d_interactive", "head_hand", "voxel_3d", "pip_badge", "none"],
+            "enum": ["2d_interactive", "pixel_2d", "voxel_3d", "pip_badge", "none"],
             "description": "Active IP form for this beat (one IP DNA, four unified forms, or none when full-bleed evidence takes focus)."
           },
           "engine3d": {
@@ -202,7 +202,7 @@
           },
           "ipInteractionPlan": {
             "type": "string",
-            "description": "Concrete plan for how the IP physically interacts with UI/props in this beat (e.g., Anchor Prop Handoff + 4-Layer Z-Sandwich, head_hand elastic grab, or voxel_3d stage action — never stiff standing-around)."
+            "description": "Concrete plan for how the IP physically interacts with UI/props in this beat (e.g., Anchor Prop Handoff + 4-Layer Z-Sandwich, pixel_2d walk/point/hold/reach action, or voxel_3d stage action — never stiff standing-around)."
           },
           "bespokeSpriteSpec": {
             "type": ["object", "null"],

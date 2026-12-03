@@ -7,7 +7,7 @@ V2 is a **creator-first, IP-driven 2.5D/3D visual essay system** built around **
 - `SKILL.md` — Core V2 constitution & 4-stage production workflow
 - `resources/palette.tokens.json` — Blaze Orange & 3 studio world color tokens, IP anchor hexes, aspect presets, audio guardrails
 - `resources/storyboard.schema.json` — V2 blueprint schema (`aspect`, `backdrop`, `ipForm`, `cameraMove`, `ipInteractionPlan`, `bespokeSpriteSpec`, `aiClipSlot`, `engine3d`)
-- `references/01-ip-four-forms-and-interaction.md` — Master IP DNA + 4 forms (`2d_actor`, `pip_badge`, `head_hand`, `voxel_3d`) & physical UI interaction
+- `references/01-ip-four-forms-and-interaction.md` — Master IP DNA + 4 forms (`2d_interactive`, `pip_badge`, `pixel_2d`, `voxel_3d`) & physical UI interaction
 - `references/02-camera25d-and-three-backdrops.md` — `engine/camera25d.js`, shutter blur (`scripts/render_25d_stage.py`) & 3 studio worlds
 - `references/03-threejs-voxel-and-blender-fallback.md` — Three.js stylized 3D/voxel & Blender 4.5 inverse-AgX fallback
 - `references/04-preprod-board-and-animatic.md` — Stage 0–1C workflow, `build_preprod_board_v2.py` & `animatic_preview.py`
