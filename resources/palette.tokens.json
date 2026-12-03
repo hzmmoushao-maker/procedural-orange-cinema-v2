@@ -1,0 +1,81 @@
+{
+  "$schema_version": "2.0",
+  "description": "Procedural Orange Cinema V2 color tokens: Signature Blaze Orange (#F25114) across 3 switchable studio worlds (daylight_paper, dark_studio, video_backdrop) — zero depressing flat-black void, zero rigid quotas.",
+  "activeAccentPreset": "blaze",
+  "customAccentHex": null,
+  "accentPresets": {
+    "blaze": {
+      "label": "Blaze Signal Orange (Default — Pure V2 Studio)",
+      "hex": "#F25114",
+      "hoverHex": "#FF6328",
+      "escalationHex": "#C83B0A",
+      "glowRgba": "rgba(242, 81, 20, 0.22)"
+    },
+    "terracotta": {
+      "label": "Terracotta Matte Pigment (Tactile Paper / Voxel Opt-In)",
+      "hex": "#D8481D",
+      "hoverHex": "#E85B30",
+      "escalationHex": "#B03410",
+      "glowRgba": "rgba(216, 72, 29, 0.20)"
+    }
+  },
+  "studioWorlds": {
+    "daylight_paper": {
+      "label": "Daylight Studio Macro Paper (Warm Tactile)",
+      "bg": "#EFECE5",
+      "surface": "#F7F5F0",
+      "surfaceAlt": "#E4E0D6",
+      "gridLine": "rgba(22, 21, 20, 0.06)",
+      "border": "rgba(22, 21, 20, 0.14)",
+      "shadow": "rgba(22, 21, 20, 0.12)",
+      "ink": "#161514",
+      "mutedInk": "#63605B",
+      "highlightMultiply": "rgba(242, 81, 20, 0.26)"
+    },
+    "dark_studio": {
+      "label": "Warm Charcoal Studio (Zero Flat-Black Void)",
+      "bg": "#161514",
+      "surface": "#211F1D",
+      "surfaceAlt": "#2B2825",
+      "gridLine": "rgba(239, 236, 229, 0.06)",
+      "border": "rgba(239, 236, 229, 0.14)",
+      "shadow": "rgba(0, 0, 0, 0.45)",
+      "ink": "#EFECE5",
+      "mutedInk": "#9B968E",
+      "highlightMultiply": "rgba(242, 81, 20, 0.34)"
+    },
+    "video_backdrop": {
+      "label": "Dimmed & Softened Real Product/Keynote Video Backdrop",
+      "bg": "#161514",
+      "scrimOverlay": "rgba(22, 21, 20, 0.56)",
+      "blurPx": 6,
+      "cardSurface": "rgba(247, 245, 240, 0.94)",
+      "darkCardSurface": "rgba(33, 31, 29, 0.90)",
+      "frostedDrawerBg": "rgba(22, 21, 20, 0.78)",
+      "frostedDrawerBlurPx": 18,
+      "ink": "#EFECE5",
+      "mutedInk": "#B5B0A8"
+    }
+  },
+  "ipAnchor": {
+    "name": "White Hair Boy",
+    "hairHex": "#ECEFF4",
+    "eyeHex": "#8BBCE8",
+    "blushHex": "#F4978E",
+    "teeHex": "#FAFAFA",
+    "collarHex": "#161514",
+    "earringHex": "#161514"
+  },
+  "aspectPresets": {
+    "16:9": { "width": 1920, "height": 1080, "default": true },
+    "3:4": { "width": 1080, "height": 1440, "default": false },
+    "9:16": { "width": 1080, "height": 1920, "default": false }
+  },
+  "audioGuardrails": {
+    "targetLufs": -14.0,
+    "maxTruePeakDb": -1.0,
+    "foleyPeakRangeDb": [-15, -10],
+    "voTargetDb": -20,
+    "sfxSilenceP10MaxDb": -38
+  }
+}

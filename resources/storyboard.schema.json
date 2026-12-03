@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Procedural Orange Cinema V2 Film Blueprint",
+  "type": "object",
+  "required": ["meta", "look", "treatment", "beats"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["id", "title", "language", "aspect", "width", "height", "fps", "duration_s"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "language": { "type": "string", "enum": ["zh", "en", "bilingual"], "default": "zh" },
+        "aspect": {
+          "type": "string",
+          "enum": ["16:9", "3:4", "9:16"],
+          "default": "16:9",
+          "description": "Default 16:9 (1920x1080); native responsive adaptation for 3:4 (1080x1440) and 9:16 (1080x1920)."
+        },
+        "width": { "type": "integer", "default": 1920 },
+        "height": { "type": "integer", "default": 1080 },
+        "fps": { "type": "integer", "enum": [30, 60], "default": 60 },
+        "duration_s": { "type": "number", "minimum": 0.1 },
+        "defaultBackdrop": {
+          "type": "string",
+          "enum": ["daylight_paper", "dark_studio", "video_backdrop"],
+          "default": "daylight_paper"
+        },
+        "defaultEngine3d": {
+          "type": "string",
+          "enum": ["threejs", "blender"],
+          "default": "threejs"
+        }
+      }
+    },
+    "look": {
+      "type": "object",
+      "required": ["accentHex", "subtitleMode"],
+      "properties": {
+        "accentPreset": { "type": "string", "enum": ["blaze", "terracotta"], "default": "blaze" },
+        "accentHex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "default": "#F25114" },
+        "backdrop": {
+          "type": "string",
+          "enum": ["daylight_paper", "dark_studio", "video_backdrop"],
+          "default": "daylight_paper"
+        },
+        "subtitleMode": {
+          "type": "string",
+          "enum": ["none", "diegetic_only", "borderless_pop"],
+          "default": "none"
+        },
+        "typographyMode": {
+          "type": "string",
+          "enum": ["zh_primary_en_aux", "en_only"],
+          "default": "zh_primary_en_aux"
+        }
+      }
+    },
+    "treatment": {
+      "type": "object",
+      "required": ["coreConflict", "worldPlan", "ipStrategy", "cameraThesis"],
+      "properties": {
+        "coreConflict": {
+          "type": "string",
+          "description": "Stage 1A Question 1: Core dramatic conflict and emotional arc."
+        },
+        "worldPlan": {
+          "type": "string",
+          "description": "Stage 1A Question 2: Natural breathing across daylight_paper, dark_studio, and video_backdrop (zero rigid percentage quotas)."
+        },
+        "ipStrategy": {
+          "type": "string",
+          "description": "Stage 1A Question 3: How White Hair Boy's 4 forms (2d_interactive, head_hand, voxel_3d, pip_badge) physically interact with UI/props."
+        },
+        "cameraThesis": {
+          "type": "string",
+          "description": "Stage 1A Question 4: Virtual 2.5D optical camera grammar (banning static 1.0x tripod PPTs) and verbatim keyword timing."
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "description": "Asset readiness manifest tracked across Pre-Prod Board columns (User Ready / Web Collected / Bespoke IP Keying Queue / AI Clip Slots).",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "purpose", "localPath"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ip_2d_bespoke",
+              "ip_head_hand",
+              "ip_voxel_rig",
+              "ip_pip_badge",
+              "source_doc",
+              "screencast_footage",
+              "video_backdrop",
+              "ai_clip_slot",
+              "ui_card",
+              "procedural"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ready", "web_collected", "needs_generation", "needs_keying", "needs_recording"],
+            "default": "needs_generation"
+          },
+          "purpose": { "type": "string" },
+          "sourceUrl": { "type": ["string", "null"] },
+          "localPath": { "type": "string" }
+        }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "start_s",
+          "end_s",
+          "vo",
+          "backdrop",
+          "ipForm",
+          "cameraMove",
+          "ipInteractionPlan"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "start_s": { "type": "number", "minimum": 0 },
+          "end_s": { "type": "number", "minimum": 0.1 },
+          "vo": { "type": "string" },
+          "aspectOverride": {
+            "type": ["string", "null"],
+            "enum": ["16:9", "3:4", "9:16", null]
+          },
+          "backdrop": {
+            "type": "string",
+            "enum": ["daylight_paper", "dark_studio", "video_backdrop"],
+            "description": "Studio world for this beat: warm macro paper (#EFECE5), warm charcoal (#161514), or dimmed real product/keynote video."
+          },
+          "backdropVideoPath": {
+            "type": ["string", "null"],
+            "description": "Local path to video file when backdrop is video_backdrop."
+          },
+          "ipForm": {
+            "type": "string",
+            "enum": ["2d_interactive", "head_hand", "voxel_3d", "pip_badge", "none"],
+            "description": "Active IP form for this beat (one IP DNA, four unified forms, or none when full-bleed evidence takes focus)."
+          },
+          "engine3d": {
+            "type": "string",
+            "enum": ["threejs", "blender"],
+            "default": "threejs",
+            "description": "3D backend for voxel_3d or 3D<->2D spatial folding: fast Three.js studio or Blender 4.5 fallback on demand."
+          },
+          "cameraMove": {
+            "type": "object",
+            "required": ["type", "from", "to"],
+            "description": "Virtual 2.5D optical camera move on the 6000x4000 tabletop (banning static 1.0x tripod frames).",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["push", "pull", "pan", "tilt", "whip_pan", "crash_zoom", "orbit_fold"]
+              },
+              "from": {
+                "type": "object",
+                "required": ["x", "y", "zoom"],
+                "properties": {
+                  "x": { "type": "number" },
+                  "y": { "type": "number" },
+                  "z": { "type": "number", "default": 0 },
+                  "zoom": { "type": "number", "minimum": 0.1 },
+                  "rx": { "type": "number", "default": 0 },
+                  "ry": { "type": "number", "default": 0 },
+                  "rz": { "type": "number", "default": 0 }
+                }
+              },
+              "to": {
+                "type": "object",
+                "required": ["x", "y", "zoom"],
+                "properties": {
+                  "x": { "type": "number" },
+                  "y": { "type": "number" },
+                  "z": { "type": "number", "default": 0 },
+                  "zoom": { "type": "number", "minimum": 0.1 },
+                  "rx": { "type": "number", "default": 0 },
+                  "ry": { "type": "number", "default": 0 },
+                  "rz": { "type": "number", "default": 0 }
+                }
+              },
+              "easing": {
+                "type": "string",
+                "enum": ["spring_overshoot", "ae_ease", "whip_expo", "linear_drift"],
+                "default": "spring_overshoot"
+              },
+              "dofAperture": { "type": ["number", "null"], "default": 2.8 },
+              "shutterBlur": { "type": "boolean", "default": true }
+            }
+          },
+          "ipInteractionPlan": {
+            "type": "string",
+            "description": "Concrete plan for how the IP physically interacts with UI/props in this beat (e.g., Anchor Prop Handoff + 4-Layer Z-Sandwich, head_hand elastic grab, or voxel_3d stage action — never stiff standing-around)."
+          },
+          "bespokeSpriteSpec": {
+            "type": ["object", "null"],
+            "description": "Specification when a scene-specific bespoke 2D IP pose must be generated from turnaround_sheet.jpg and keyed via key_sprite.py.",
+            "properties": {
+              "poseId": { "type": "string" },
+              "actionPrompt": { "type": "string" },
+              "greenScreen": { "type": "boolean", "default": true },
+              "anchorProp": { "type": ["string", "null"] },
+              "zSandwichLayers": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "outputPath": { "type": "string" }
+            }
+          },
+          "aiClipSlot": {
+            "type": ["object", "null"],
+            "description": "Optional 2-4s AI short drama clip slot (Google Flow / Omni Flash 1.2) — strictly for expressive/natural-motion drama or green-screen IP motion, NEVER exact Chinese text/charts/code.",
+            "properties": {
+              "provider": { "type": "string", "enum": ["google_flow", "omni_flash_1.2"] },
+              "duration_s": { "type": "number", "minimum": 1.0, "maximum": 4.5 },
+              "purpose": { "type": "string" },
+              "greenScreenKey": { "type": "boolean", "default": false },
+              "localPath": { "type": ["string", "null"] }
+            }
+          },
+          "frostedDrawer": {
+            "type": ["object", "null"],
+            "description": "Optional <FrostedTheoryDrawer> overlay for screencast/sponsor packaging.",
+            "properties": {
+              "title": { "type": "string" },
+              "bullets": { "type": "array", "items": { "type": "string" } },
+              "position": { "type": "string", "enum": ["right", "bottom", "left"], "default": "right" }
+            }
+          },
+          "sourceAsset": { "type": ["string", "null"] },
+          "spotlightRect": {
+            "type": ["array", "null"],
+            "minItems": 4,
+            "maxItems": 4,
+            "items": { "type": "number" }
+          },
+          "translateZh": { "type": ["string", "null"] },
+          "verbatimKeywords": {
+            "type": "array",
+            "maxItems": 4,
+            "items": { "type": "string" }
+          },
+          "sfxCues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["at_s", "stem", "cue"],
+              "properties": {
+                "at_s": { "type": "number" },
+                "stem": { "type": "string" },
+                "cue": { "type": "string" },
+                "peak_db": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

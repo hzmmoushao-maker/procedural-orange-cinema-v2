@@ -1,0 +1,94 @@
+{
+  "$schema_version": "2.0",
+  "character": {
+    "id": "white_hair_boy",
+    "name": "White Hair Boy",
+    "identityLock": {
+      "hair": "Messy fluffy silver-white wavy hair (#ECEFF4) with middle part and wild tufts",
+      "eyes": "Tired half-lidded icy-blue eyes (#8BBCE8) with dark lower rings and horizontal coral nose-bridge blush (#F4978E)",
+      "earrings": "Black circular stud/hoop earrings (#161514)",
+      "baseOutfit": "Oversized white ringer T-shirt (#FAFAFA) with black collar and black short sleeves, loose dark charcoal pants, dark brown shoes",
+      "linework": "Sketchy dark sepia-brown ink linework with light crosshatching"
+    },
+    "signatureAccent": "#F25114",
+    "masterAnchor": {
+      "heroKeyart": "assets/ip/master/hero_keyart.jpg",
+      "turnaroundSheet": "assets/ip/master/turnaround_sheet.jpg"
+    }
+  },
+  "forms": {
+    "2d_interactive": {
+      "description": "High-res transparent 2D sprites + accessory variants + zero-站桩 UI-interactive action poses (generated from master turnaround -> green screen -> scripts/key_sprite.py).",
+      "turnaround": {
+        "front": "assets/ip/2d_actor/front.png",
+        "side": "assets/ip/2d_actor/side.png",
+        "back": "assets/ip/2d_actor/back.png"
+      },
+      "accessoryVariants": {
+        "headphones": "assets/ip/2d_actor/acc_headphones.png",
+        "glasses_coffee": "assets/ip/2d_actor/acc_glasses_coffee.png",
+        "hoodie": "assets/ip/2d_actor/acc_hoodie.png",
+        "lanyard_tablet": "assets/ip/2d_actor/acc_lanyard_tablet.png"
+      },
+      "interactivePoses": {
+        "card_toss": {
+          "path": "assets/ip/2d_actor/act_card_toss.png",
+          "anchor": [0.82, 0.36],
+          "technique": "Anchor Prop Handoff: tosses/slides a Blaze Orange card into the 2.5D tabletop"
+        },
+        "window_peek": {
+          "path": "assets/ip/2d_actor/act_window_peek.png",
+          "anchor": [0.50, 0.96],
+          "technique": "4-Layer Z-Sandwich: grips horizontal top edge of a browser/code card and peeks over"
+        },
+        "drag_pull": {
+          "path": "assets/ip/2d_actor/act_drag_pull.png",
+          "anchor": [0.92, 0.44],
+          "technique": "Anchor Prop Handoff: leans back and pulls a webpage, chart, or timeline edge across screen"
+        },
+        "magnifier": {
+          "path": "assets/ip/2d_actor/act_magnifier.png",
+          "anchor": [0.27, 0.46],
+          "technique": "Transparent keyed lens reveals live zoomed real document/code behind the glass"
+        }
+      }
+    },
+    "pip_badge": {
+      "description": "Optional voice-reactive circular corner badge (256x256 transparent PNGs, 8 official expressions). Exits cleanly when UI needs full focus.",
+      "expressions": {
+        "neutral": "assets/ip/pip_badge/neutral_avatar.png",
+        "yawning": "assets/ip/pip_badge/yawning_avatar.png",
+        "drowsy": "assets/ip/pip_badge/drowsy_avatar.png",
+        "embarrassed": "assets/ip/pip_badge/embarrassed_avatar.png",
+        "annoyed": "assets/ip/pip_badge/annoyed_avatar.png",
+        "surprised": "assets/ip/pip_badge/surprised_avatar.png",
+        "skeptical": "assets/ip/pip_badge/skeptical_avatar.png",
+        "faint_smile": "assets/ip/pip_badge/faint_smile_avatar.png"
+      }
+    },
+    "head_hand": {
+      "description": "Minimal Big-Head + Code-Driven Elastic Sketchy Hands (engine/head_hand_rig.js) using the exact 8 White Hair Boy expression heads for fast playful physical UI manipulation.",
+      "rigModule": "engine/head_hand_rig.js",
+      "expressions": {
+        "neutral": "assets/ip/head_hand/neutral.png",
+        "yawning": "assets/ip/head_hand/yawning.png",
+        "drowsy": "assets/ip/head_hand/drowsy.png",
+        "embarrassed": "assets/ip/head_hand/embarrassed.png",
+        "annoyed": "assets/ip/head_hand/annoyed.png",
+        "surprised": "assets/ip/head_hand/surprised.png",
+        "skeptical": "assets/ip/head_hand/skeptical.png",
+        "faint_smile": "assets/ip/head_hand/faint_smile.png"
+      }
+    },
+    "voxel_3d": {
+      "description": "Minecraft-style blocky 3D Voxel White Hair Boy: fast Three.js default (engine/voxel_character.js) + one-switch Blender 4.5 flagship upgrade (scripts/voxel_blender.py).",
+      "threejsModule": "engine/voxel_character.js",
+      "blenderScript": "scripts/voxel_blender.py",
+      "previews": {
+        "blender_daylight": "assets/ip/voxel_3d/preview_blender_daylight.png",
+        "blender_dark": "assets/ip/voxel_3d/preview_blender_dark.png",
+        "threejs_stage": "assets/ip/voxel_3d/preview_threejs.png"
+      }
+    }
+  }
+}

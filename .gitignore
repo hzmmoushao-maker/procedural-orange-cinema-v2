@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+*.tmp
+*.log
+*_draft.mp4
+tmp_frames/
+node_modules/

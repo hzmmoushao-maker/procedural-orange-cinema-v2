@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>procedural-orange-cinema-v2 — 2.5D &amp; Voxel 3D Studio Stage</title>
+  <style>
+    @font-face {
+      font-family: 'SmileySans';
+      src: url('../assets/fonts/SmileySans.otf') format('opentype');
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'DingTalkJinBuTi';
+      src: url('../assets/fonts/DingTalkJinBuTi.ttf') format('truetype');
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('../assets/fonts/Inter.ttf') format('truetype');
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'RobotoSlab';
+      src: url('../assets/fonts/RobotoSlab.ttf') format('truetype');
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Tinos';
+      src: url('../assets/fonts/Tinos-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Tinos';
+      src: url('../assets/fonts/Tinos-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-display: block;
+    }
+
+    :root {
+      --blaze: #F25114;
+      --paper-light: #EFECE5;
+      --paper-edge: #CFCBC2;
+      --ink: #171615;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141312;
+      font-family: 'DingTalkJinBuTi', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #141312;
+    }
+
+    .camera-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 6000px;
+      height: 4000px;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .studio-card {
+      position: absolute;
+      border-radius: 22px;
+      padding: 32px 34px;
+      transform-style: preserve-3d;
+    }
+
+    .card-light {
+      background: #F4F1EA;
+      border: 1.5px solid rgba(23, 22, 21, 0.14);
+      box-shadow: 0 26px 60px rgba(20, 17, 14, 0.16), 0 4px 12px rgba(20, 17, 14, 0.08);
+      color: #171615;
+    }
+
+    .card-dark {
+      background: #1B1A19;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 66px rgba(10, 9, 8, 0.34);
+      color: #F4F1EA;
+    }
+
+    .screencast-plate {
+      position: absolute;
+      inset: 44px;
+      border-radius: 20px;
+      background: #181716;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      display: none;
+      z-index: 8;
+    }
+
+    .voxel-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      display: none;
+    }
+
+    .voxel-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-tag {
+      position: absolute;
+      top: 26px;
+      left: 28px;
+      z-index: 70;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(23, 22, 21, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F5F2EB;
+      font: 700 12px/1 'Inter', sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blaze);
+      box-shadow: 0 0 10px rgba(242, 81, 20, 0.8);
+    }
+
+    .doc-sheet {
+      position: absolute;
+      left: 2560px;
+      top: 2800px;
+      width: 960px;
+      padding: 58px 66px;
+      background: #FAF7F0;
+      border: 1.5px solid rgba(35, 30, 26, 0.16);
+      border-radius: 8px;
+      box-shadow: 0 28px 70px rgba(22, 18, 14, 0.20);
+      color: #1A1816;
+    }
+
+    .doc-highlight-wrap {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+
+    .doc-highlight-bar {
+      position: absolute;
+      left: -6px;
+      right: -6px;
+      bottom: 2px;
+      height: 100%;
+      background: rgba(242, 81, 20, 0.24);
+      border-bottom: 4px solid #F25114;
+      border-radius: 4px;
+      transform-origin: 0% 50%;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport" class="stage-viewport">
+    <div id="camera-stage" class="camera-stage"></div>
+
+    <!-- Simulated Screencast Plate for Frosted Theory Drawer Beat -->
+    <div id="screencast-plate" class="screencast-plate">
+      <div style="height:44px;background:#22201F;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;padding:0 18px;gap:8px;">
+        <span style="width:11px;height:11px;border-radius:50%;background:#F25114;"></span>
+        <span style="width:11px;height:11px;border-radius:50%;background:#5A5550;"></span>
+        <span style="width:11px;height:11px;border-radius:50%;background:#5A5550;"></span>
+        <span style="margin-left:14px;font:600 12px/1 'Inter',sans-serif;letter-spacing:0.08em;color:#BDB7AE;">ENGINE // CAMERA25D_KEYFRAME_GRAPH.JS</span>
+      </div>
+      <div style="padding:36px 42px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;height:calc(100% - 44px);">
+        <div style="background:#121111;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;color:#E5E0D7;font:500 16px/1.75 'RobotoSlab',monospace;">
+          <div style="color:#F25114;font-weight:700;margin-bottom:8px;">// Velocity-Coupled Spring Camera</div>
+          <div>const track = <span style="color:#6FA6D6;">buildWhipPanTrack</span>(cardA, cardB, {</div>
+          <div style="padding-left:22px;">duration: <span style="color:#F25114;">0.42</span>,</div>
+          <div style="padding-left:22px;">bankRoll: <span style="color:#F25114;">2.4</span>,</div>
+          <div style="padding-left:22px;">settleStiffness: <span style="color:#F25114;">220</span></div>
+          <div>});</div>
+          <div style="margin-top:16px;color:#8E877E;">// Subframe Shutter Integration</div>
+          <div>const cam = <span style="color:#6FA6D6;">evaluateCameraTrack</span>(track, t);</div>
+        </div>
+        <div style="background:#121111;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="font:700 14px/1 'Inter',sans-serif;letter-spacing:0.12em;color:#9C948B;">SPEED GRAPH TELEMETRY</div>
+          <svg viewBox="0 0 420 200" style="width:100%;height:auto;">
+            <path d="M20 170 L390 170" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+            <path d="M20 170 C90 170, 140 24, 210 24 C280 24, 330 170, 395 170" fill="none" stroke="#6FA6D6" stroke-width="4.5"/>
+            <circle cx="210" cy="24" r="7" fill="#F25114"/>
+          </svg>
+          <div style="font:600 13px/1.4 'Inter',sans-serif;color:#D8D2C8;">Peak Whip Speed → Automatic 4× Subframe Shutter Blur</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three.js Minecraft Voxel 3D Studio Layer -->
+    <div id="voxel-overlay" class="voxel-overlay">
+      <canvas id="voxel-canvas" class="voxel-canvas"></canvas>
+    </div>
+
+    <div id="hud-tag" class="hud-tag">
+      <span class="hud-dot"></span>
+      <span id="hud-label">DAYLIGHT PAPER · 2.5D CAMERA + HEAD-HAND</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      ASPECT_PRESETS,
+      resolveViewport,
+      springEase,
+      aeEase,
+      clamp01,
+      lerp,
+      evaluateCameraTrack,
+      buildCardTourTrack,
+      buildMacroDocTrack,
+      buildWhipPanTrack,
+      applyCameraToStage,
+      applyDepthBlur,
+    } from './camera25d.js';
+    import { createBackdropLayer } from './backdrops.js';
+    import { createHeadHandActor } from './head_hand_rig.js';
+    import {
+      createInteractiveZSandwich,
+      animatePropHandoff,
+      createFrostedTheoryDrawer,
+      createAvatarBadgePIP,
+    } from './ip_interaction.js';
+    import { createVoxelStudioScene } from './voxel_character.js';
+
+    const params = new URLSearchParams(window.location.search);
+    let currentAspect = params.get('aspect') || '16:9';
+    let currentScene = params.get('scene') || 'all';
+    let currentTime = Number(params.get('t') ?? '0');
+
+    const viewportEl = document.getElementById('viewport');
+    const stageEl = document.getElementById('camera-stage');
+    const screencastEl = document.getElementById('screencast-plate');
+    const voxelOverlayEl = document.getElementById('voxel-overlay');
+    const voxelCanvas = document.getElementById('voxel-canvas');
+    const hudLabelEl = document.getElementById('hud-label');
+
+    // 1. Create Studio Backdrop Layer
+    const backdrop = createBackdropLayer(viewportEl, 'daylight_paper');
+
+    // 2. Create 4-Plane Interactive Z-Sandwich inside Camera25D 6000x4000 world
+    const sandwich = createInteractiveZSandwich(stageEl);
+
+    // Plane 1 (z = -64): Background geometric blueprint marks & secondary card
+    const bgMarkerCard = document.createElement('div');
+    bgMarkerCard.className = 'studio-card';
+    Object.assign(bgMarkerCard.style, {
+      left: '2660px',
+      top: '1640px',
+      width: '540px',
+      height: '240px',
+      background: 'rgba(232, 227, 217, 0.85)',
+      border: '1px solid rgba(23, 22, 21, 0.14)',
+      color: '#5C564E',
+    });
+    bgMarkerCard.innerHTML = `
+      <div style="font:700 13px/1 'Inter',sans-serif;letter-spacing:0.16em;color:#F25114;">ARCHIVE // LAYER Z-64</div>
+      <div style="font:700 28px/1.25 'SmileySans',sans-serif;margin-top:12px;color:#2D2926;">光学景深参考平面</div>
+      <div style="font:400 15px/1.5 'Inter',sans-serif;margin-top:8px;">Parallax background plate separated by 92px optical Z-gap.</div>
+    `;
+    sandwich.backPlane.appendChild(bgMarkerCard);
+
+    // Plane 2 (z = 0): Head-Hand White Hair Boy Actor using REAL 1:1 keyed PNG heads
+    const IP_HEAD_MAP = {
+      deadpan: '../assets/ip/head_hand/neutral.png',
+      neutral: '../assets/ip/head_hand/neutral.png',
+      yawning: '../assets/ip/head_hand/yawning.png',
+      drowsy: '../assets/ip/head_hand/drowsy.png',
+      embarrassed: '../assets/ip/head_hand/embarrassed.png',
+      annoyed: '../assets/ip/head_hand/annoyed.png',
+      surprised: '../assets/ip/head_hand/surprised.png',
+      skeptical: '../assets/ip/head_hand/skeptical.png',
+      smirk: '../assets/ip/head_hand/faint_smile.png',
+      faint_smile: '../assets/ip/head_hand/faint_smile.png',
+    };
+    const IP_PIP_MAP = {
+      deadpan: '../assets/ip/pip_badge/neutral_avatar.png',
+      neutral: '../assets/ip/pip_badge/neutral_avatar.png',
+      skeptical: '../assets/ip/pip_badge/skeptical_avatar.png',
+      surprised: '../assets/ip/pip_badge/surprised_avatar.png',
+      smirk: '../assets/ip/pip_badge/faint_smile_avatar.png',
+    };
+    const actor = createHeadHandActor(sandwich.ipBodyPlane, {
+      x: 2660,
+      y: 2240,
+      scale: 1.32,
+      expression: 'deadpan',
+      expressionMap: IP_HEAD_MAP,
+    });
+    sandwich.bindActor(actor);
+
+    // Zero-站桩 2D Interactive Actor demo (peeking over Card 1 top edge + magnifier over code)
+    const peekActorImg = document.createElement('img');
+    peekActorImg.src = '../assets/ip/2d_actor/act_window_peek.png';
+    Object.assign(peekActorImg.style, {
+      position: 'absolute',
+      left: '2955px',
+      top: '1658px',
+      width: '320px',
+      height: 'auto',
+      display: 'none',
+      filter: 'drop-shadow(0 12px 22px rgba(20, 17, 14, 0.18))',
+      pointerEvents: 'none',
+    });
+    sandwich.frontHandPlane.appendChild(peekActorImg);
+
+    const magnifierActorImg = document.createElement('img');
+    magnifierActorImg.src = '../assets/ip/2d_actor/act_magnifier.png';
+    Object.assign(magnifierActorImg.style, {
+      position: 'absolute',
+      left: '3180px',
+      top: '1855px',
+      width: '390px',
+      height: 'auto',
+      display: 'none',
+      filter: 'drop-shadow(0 18px 34px rgba(20, 17, 14, 0.24))',
+      pointerEvents: 'none',
+    });
+    sandwich.frontHandPlane.appendChild(magnifierActorImg);
+
+    // Plane 3 (z = +28): Active 2.5D UI Cards & Macro Document Sheet
+    const card1 = document.createElement('div');
+    card1.className = 'studio-card card-light';
+    Object.assign(card1.style, {
+      left: '2860px',
+      top: '1820px',
+      width: '520px',
+      height: '330px',
+    });
+    card1.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="padding:5px 12px;border-radius:999px;background:#F25114;color:#FFFDF8;font:700 12px/1 'Inter',sans-serif;letter-spacing:0.1em;">METRIC 01</span>
+        <span style="font:700 12px/1 'Inter',sans-serif;color:#7D766D;letter-spacing:0.14em;">Z-SANDWICH +28PX</span>
+      </div>
+      <div style="font:700 74px/1.05 'DingTalkJinBuTi','RobotoSlab',sans-serif;color:#171615;margin-top:18px;letter-spacing:-0.02em;">+340<span style="color:#F25114;">%</span></div>
+      <div style="font:700 32px/1.2 'SmileySans',sans-serif;color:#171615;margin-top:6px;">虚拟光学校准 · 零死帧</div>
+      <div style="margin-top:14px;height:6px;border-radius:3px;background:#EAE5DC;overflow:hidden;">
+        <div style="width:82%;height:100%;background:#F25114;border-radius:3px;"></div>
+      </div>
+    `;
+
+    const card2 = document.createElement('div');
+    card2.className = 'studio-card card-dark';
+    Object.assign(card2.style, {
+      left: '0px',
+      top: '0px',
+      width: '520px',
+      height: '330px',
+    });
+    card2.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="padding:5px 12px;border-radius:999px;background:#F25114;color:#FFFDF8;font:700 12px/1 'Inter',sans-serif;letter-spacing:0.1em;">HANDOFF PROP</span>
+        <span style="font:700 12px/1 'Inter',sans-serif;color:#A69F95;letter-spacing:0.14em;">SPRING EASE</span>
+      </div>
+      <div style="font:700 34px/1.2 'SmileySans',sans-serif;color:#FAF7F0;margin-top:18px;">跨媒介物理递牌</div>
+      <div style="font:400 15px/1.55 'Inter',sans-serif;color:#C4BEB5;margin-top:8px;">Detached directly from IP hand coordinates with velocity-coupled blur &amp; overshoot.</div>
+      <div style="display:flex;align-items:flex-end;gap:12px;height:86px;margin-top:18px;">
+        <div style="flex:1;height:42%;background:#34312E;border-radius:6px 6px 2px 2px;"></div>
+        <div style="flex:1;height:68%;background:#34312E;border-radius:6px 6px 2px 2px;"></div>
+        <div style="flex:1;height:100%;background:#F25114;border-radius:6px 6px 2px 2px;"></div>
+        <div style="flex:1;height:82%;background:#FAF7F0;border-radius:6px 6px 2px 2px;"></div>
+      </div>
+    `;
+
+    // Macro Oblique Document Sheet
+    const docSheet = document.createElement('div');
+    docSheet.className = 'doc-sheet';
+    docSheet.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1A1816;padding-bottom:14px;">
+        <span style="font:700 14px/1 'Inter',sans-serif;letter-spacing:0.16em;">EXHIBIT A // CASE MEMORANDUM</span>
+        <span style="font:700 14px/1 'RobotoSlab',serif;color:#F25114;">PAGE 04</span>
+      </div>
+      <h2 style="font:700 34px/1.25 'Tinos',serif;margin:22px 0 14px;color:#171615;">Section 3.2 — Optical Camera Dynamics</h2>
+      <p style="font:400 21px/1.75 'Tinos',serif;margin:0 0 18px;color:#2E2A26;">
+        Conventional slide decks suffer from static tripod framing. By projecting UI artifacts inside a 6000×4000 world rig,
+        <span class="doc-highlight-wrap"><span id="doc-hl-1" class="doc-highlight-bar"></span><strong style="color:#171615;">shutter motion blur &amp; oblique 16° tilt-shift focus</strong></span>
+        transform analytical charts into physical cinema.
+      </p>
+      <p style="font:400 19px/1.7 'DingTalkJinBuTi',sans-serif;margin:0;color:#4B443E;">
+        每一处口播重音均由角色肢体交互与 <span style="color:#F25114;font-weight:700;">Blaze Orange #F25114</span> 视觉锚点同步驱动。
+      </p>
+    `;
+    const docHl1 = docSheet.querySelector('#doc-hl-1');
+
+    sandwich.activeUIPlane.append(card1, card2, docSheet);
+
+    // 3. Frosted Theory Drawer + Optional Corner PIP
+    const drawer = createFrostedTheoryDrawer(viewportEl, {
+      side: 'right',
+      title: '弹簧超调原理',
+      subtitle: 'Damped Harmonic Actuation',
+      width: 450,
+      screencastEl,
+    });
+
+    const pipBadge = createAvatarBadgePIP(viewportEl, {
+      corner: 'bottom-right',
+      name: 'WHITE HAIR BOY',
+      size: 98,
+      src: IP_PIP_MAP.deadpan,
+    });
+    pipBadge.setVisible(false);
+
+    // 4. Three.js Minecraft Voxel 3D Studio
+    const voxelStudio = createVoxelStudioScene(voxelCanvas, {
+      theme: 'dark_studio',
+      aspect: currentAspect,
+      accessory: 'headphones',
+      expression: 'deadpan',
+      pose: 'point_monitor',
+    });
+
+    function buildTracksForAspect(aspect) {
+      const tour = buildCardTourTrack(
+        [
+          { x: 2940, y: 2010, width: 690, height: 470, holdS: 0.35, moveS: 0.45, pitch: 5, yaw: -3.5 },
+          { x: 3860, y: 2010, width: 620, height: 430, holdS: 0.45, moveS: 0.42, pitch: 4, yaw: 3.5 },
+        ],
+        {
+          startTime: 0.0,
+          aspect,
+          overviewHold: 0.08,
+          pullBack: true,
+          pullBackDur: 0.38,
+          overviewX: 3340,
+          overviewY: 2010,
+        },
+      );
+      const doc = buildMacroDocTrack(
+        [
+          { x: 2960, y: 2965, z: 28, holdS: 0.45, moveS: 0.50 },
+          { x: 3110, y: 3045, z: 28, holdS: 0.65, moveS: 0.55 },
+        ],
+        { startTime: 2.2, aspect, pitch: 16, dofPx: 8.5, lineWidth: 820, lineHeight: 340 },
+      );
+      return { tour, doc };
+    }
+
+    let tracks = buildTracksForAspect(currentAspect);
+
+    function applyAspectLayout(aspect) {
+      currentAspect = ASPECT_PRESETS[aspect] ? aspect : '16:9';
+      const vp = resolveViewport(currentAspect);
+      viewportEl.style.width = `${vp.width}px`;
+      viewportEl.style.height = `${vp.height}px`;
+      voxelStudio.resize(vp.width, vp.height, currentAspect);
+
+      // Adjust drawer width cleanly on portrait formats
+      drawer.el.style.width = currentAspect === '16:9' ? '470px' : '430px';
+      tracks = buildTracksForAspect(currentAspect);
+    }
+
+    function resolveEffectiveState(t, sceneOverride) {
+      if (sceneOverride === 'daylight_card') return { mode: 'daylight_card', t: clamp01(t / 2.2) * 2.2 || 0.65 };
+      if (sceneOverride === '2d_actor') return { mode: '2d_actor', t: 0.65 };
+      if (sceneOverride === 'macro_doc') return { mode: 'macro_doc', t: 2.95 };
+      if (sceneOverride === 'frosted_drawer') return { mode: 'frosted_drawer', t: 4.95 };
+      if (sceneOverride === 'voxel_3d') return { mode: 'voxel_3d', t: t > 0 ? t : 6.75 };
+      if (sceneOverride === 'voxel_daylight') return { mode: 'voxel_daylight', t: t > 0 ? t : 6.75 };
+
+      if (t < 2.2) return { mode: 'daylight_card', t };
+      if (t < 3.8) return { mode: 'macro_doc', t };
+      if (t < 5.8) return { mode: 'frosted_drawer', t };
+      return { mode: 'voxel_3d', t };
+    }
+
+    function renderStageAt(timeS) {
+      currentTime = timeS;
+      const eff = resolveEffectiveState(timeS, currentScene);
+      const t = eff.t;
+
+      // Reset visibility defaults
+      stageEl.style.display = 'block';
+      stageEl.style.zIndex = '15';
+      screencastEl.style.display = 'none';
+      voxelOverlayEl.style.display = 'none';
+      drawer.el.style.display = 'none';
+      pipBadge.setVisible(false);
+
+      // Beat-scoped stage visibility so tall 3:4 / 9:16 frames never leak inactive stations
+      const isCardBeat = eff.mode === 'daylight_card';
+      const is2DActorBeat = eff.mode === '2d_actor';
+      const isDocBeat = eff.mode === 'macro_doc';
+      const isDrawerBeat = eff.mode === 'frosted_drawer';
+      card1.style.display = (isCardBeat || is2DActorBeat) ? 'block' : 'none';
+      card2.style.display = isCardBeat ? 'block' : 'none';
+      bgMarkerCard.style.display = (isCardBeat || is2DActorBeat) ? 'block' : 'none';
+      docSheet.style.display = isDocBeat ? 'block' : 'none';
+      actor.el.style.display = (isCardBeat || isDrawerBeat) ? 'block' : 'none';
+      peekActorImg.style.display = is2DActorBeat ? 'block' : 'none';
+      magnifierActorImg.style.display = is2DActorBeat ? 'block' : 'none';
+
+      let camState = null;
+
+      if (eff.mode === 'daylight_card') {
+        hudLabelEl.textContent = 'BEAT 01 // DAYLIGHT PAPER · 2.5D CAMERA + HEAD-HAND Z-SANDWICH';
+        if (backdrop.mode !== 'daylight_paper') backdrop.setMode('daylight_paper');
+        camState = evaluateCameraTrack(tracks.tour, t);
+        applyCameraToStage(stageEl, camState, currentAspect);
+        sandwich.applyDOF(camState);
+
+        // Head-Hand White Hair Boy steps slightly & physically grips/points onto Card 1 edge in Plane 4
+        const reachProgress = springEase(clamp01((t - 0.10) / 0.42), 185, 16);
+        const handX = lerp(2760, 2892, reachProgress);
+        const handY = lerp(2120, 2028, reachProgress) + Math.sin(t * 4.2) * 3;
+        const walkP = t < 0.40 ? t * 14 : 0;
+
+        actor.setPose({
+          x: lerp(2610, 2695, clamp01(t / 0.40)),
+          y: 2235,
+          scale: 1.32,
+          expression: t > 1.25 ? 'smirk' : t > 0.78 ? 'skeptical' : 'deadpan',
+          headTiltDeg: Math.sin(t * 2.5) * 3.5,
+          walkPhase: walkP,
+          idlePhase: t,
+          rightHandTarget: [handX, handY],
+          rightHandMode: 'grip',
+          prop: 'pencil',
+          propSide: 'right',
+          foregroundHandSide: 'right',
+          leftHandTarget: [2550, 2110 + Math.sin(t * 3) * 8],
+          leftHandMode: 'open',
+        });
+
+        // Card 2 physically detaches from boy's hand into (3880, 1985) during 0.86..1.58s
+        const handoffP = clamp01((t - 0.86) / 0.72);
+        animatePropHandoff({
+          cardEl: card2,
+          fromHandXY: [2892, 2028],
+          toStageXY: [3880, 1985],
+          startScale: 0.24,
+          endScale: 1.0,
+          startRotateDeg: -16,
+          endRotateDeg: 0,
+          progress: handoffP,
+          zOffset: 0,
+        });
+        card2.style.opacity = t < 0.86 ? '0' : '1';
+      } else if (eff.mode === 'macro_doc') {
+        hudLabelEl.textContent = 'BEAT 02 // MACRO 16° OBLIQUE PAPER · TILT-SHIFT DOF + VOICE PIP';
+        if (backdrop.mode !== 'daylight_paper') backdrop.setMode('daylight_paper');
+        camState = evaluateCameraTrack(tracks.doc, t);
+        applyCameraToStage(stageEl, camState, currentAspect);
+        sandwich.applyDOF(camState);
+
+        // Highlight sweeps smoothly across the key quote
+        const hlU = aeEase(clamp01((t - 2.45) / 0.9), 70, 20);
+        docHl1.style.transform = `scaleX(${hlU.toFixed(4)})`;
+
+        // Corner PIP active (using real 1:1 keyed circular avatar)
+        pipBadge.setVisible(true, 1);
+        pipBadge.update(t, 0.55 + 0.35 * Math.sin(t * 5.2), t > 3.1 ? IP_PIP_MAP.skeptical : IP_PIP_MAP.deadpan);
+      } else if (eff.mode === '2d_actor') {
+        hudLabelEl.textContent = 'BEAT 01B // 2D INTERACTIVE Z-SANDWICH · WINDOW PEEK + TRANSPARENT MAGNIFIER';
+        if (backdrop.mode !== 'daylight_paper') backdrop.setMode('daylight_paper');
+        camState = {
+          x: 3185,
+          y: 1960,
+          zoom: currentAspect === '16:9' ? 1.38 : 0.96,
+          pitch: 4.5,
+          yaw: -2.5,
+          roll: 0,
+          focusZ: 28,
+          dofPx: 6,
+          velocity: { speedPxPerS: 120, recommendedSamples: 1, motionBlurPx: 0 },
+        };
+        applyCameraToStage(stageEl, camState, currentAspect);
+        sandwich.applyDOF(camState);
+        card1.style.opacity = '1';
+        bgMarkerCard.style.opacity = '1';
+      } else if (eff.mode === 'frosted_drawer') {
+        hudLabelEl.textContent = 'BEAT 03 // VIDEO BACKDROP · FROSTED THEORY DRAWER + LIVE CURVE';
+        if (backdrop.mode !== 'video_backdrop') backdrop.setMode('video_backdrop', { dimOpacity: 0.34, blurPx: 6 });
+        screencastEl.style.display = 'block';
+        drawer.el.style.display = 'flex';
+        stageEl.style.display = 'block';
+        stageEl.style.zIndex = '45';
+
+        const drawerP = clamp01((t - 3.85) / 1.15);
+        drawer.setProgress(drawerP, screencastEl);
+
+        // Position camera cleanly so Head-Hand actor peeks & points at drawer across 16:9 / 3:4 / 9:16
+        camState = {
+          x: currentAspect === '16:9' ? 3200 : 3000,
+          y: currentAspect === '16:9' ? 2020 : 1860,
+          zoom: currentAspect === '16:9' ? 1.0 : 0.96,
+          pitch: 2,
+          yaw: 0,
+          roll: 0,
+          focusZ: 0,
+          dofPx: 0,
+          velocity: { speedPxPerS: 0, recommendedSamples: 1, motionBlurPx: 0 },
+        };
+        applyCameraToStage(stageEl, camState, currentAspect);
+        sandwich.applyDOF(camState);
+
+        // Head-Hand actor stands cleanly on the left side pointing toward the frosted drawer curve
+        const actorX = currentAspect === '16:9' ? 2860 : 2540;
+        const actorY = currentAspect === '16:9' ? 2290 : 2460;
+        const ptrX = currentAspect === '16:9' ? 3360 : 2840;
+        const ptrY = currentAspect === '16:9' ? 1960 : 2160;
+        actor.setPose({
+          x: actorX,
+          y: actorY,
+          scale: currentAspect === '16:9' ? 1.38 : 1.24,
+          expression: 'surprised',
+          idlePhase: t,
+          rightHandTarget: [ptrX, ptrY + Math.sin(t * 4) * 10],
+          rightHandMode: 'grip',
+          prop: 'pointer',
+          propSide: 'right',
+          foregroundHandSide: 'none',
+        });
+      } else {
+        // Voxel 3D Studio
+        const isDay = eff.mode === 'voxel_daylight';
+        hudLabelEl.textContent = isDay
+          ? 'BEAT 04 // THREE.JS MINECRAFT VOXEL WHITE HAIR BOY · DAYLIGHT STUDIO'
+          : 'BEAT 04 // THREE.JS MINECRAFT VOXEL WHITE HAIR BOY · DARK STUDIO';
+        stageEl.style.display = 'none';
+        voxelOverlayEl.style.display = 'block';
+        voxelStudio.setTheme(isDay ? 'daylight_paper' : 'dark_studio');
+        const localT = t - 5.8;
+        voxelStudio.renderAt(t, {
+          pose: localT > 1.2 ? 'hold_card' : 'point_monitor',
+          expression: localT > 1.2 ? 'smirk' : 'deadpan',
+          accessory: isDay ? 'none' : 'headphones',
+        });
+        camState = {
+          velocity: { speedPxPerS: 90, recommendedSamples: 1, motionBlurPx: 0 },
+        };
+      }
+
+      // Restore card1/doc visibility when in daylight beats
+      if (eff.mode === 'daylight_card' || eff.mode === 'macro_doc') {
+        card1.style.opacity = '1';
+        bgMarkerCard.style.opacity = '1';
+        docSheet.style.opacity = '1';
+      }
+
+      backdrop.update(t, camState);
+
+      return {
+        timeS,
+        scene: eff.mode,
+        aspect: currentAspect,
+        motionSpeed: camState?.velocity?.speedPxPerS ?? 0,
+        recommendedSamples: camState?.velocity?.recommendedSamples ?? 1,
+        cameraState: camState,
+      };
+    }
+
+    applyAspectLayout(currentAspect);
+    renderStageAt(currentTime);
+
+    const readyPromise = (async () => {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      const preloadUrls = [
+        ...new Set([
+          ...Object.values(IP_HEAD_MAP),
+          ...Object.values(IP_PIP_MAP),
+          '../assets/ip/2d_actor/act_window_peek.png',
+          '../assets/ip/2d_actor/act_magnifier.png',
+        ]),
+      ];
+      await Promise.all(
+        preloadUrls.map(
+          (url) =>
+            new Promise((resolve) => {
+              const im = new Image();
+              im.onload = resolve;
+              im.onerror = resolve;
+              im.src = url;
+            }),
+        ),
+      );
+      renderStageAt(currentTime);
+      return true;
+    })();
+
+    window.__STAGE__ = {
+      ready: readyPromise,
+      setAspect(aspect) {
+        applyAspectLayout(aspect);
+        return renderStageAt(currentTime);
+      },
+      setScene(scene) {
+        currentScene = scene || 'all';
+        return renderStageAt(currentTime);
+      },
+      setTime(t) {
+        return renderStageAt(Number(t) || 0);
+      },
+      getAspectPresets: () => ASPECT_PRESETS,
+    };
+
+    // Interactive preview playback only when ?autoplay=1 is explicitly set
+    if (params.get('autoplay') === '1') {
+      const startPerf = performance.now();
+      const tick = (now) => {
+        const loopT = ((now - startPerf) / 1000) % 8.2;
+        renderStageAt(loopT);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
