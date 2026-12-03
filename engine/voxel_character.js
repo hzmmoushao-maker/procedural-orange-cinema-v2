@@ -34,12 +34,43 @@ function drawPixelRect(ctx, x, y, w, h, color) {
   ctx.fillRect(x, y, w, h);
 }
 
+const VOXEL_MOUTH_STATES = ['closed', 'small', 'open', 'wide_o'];
+
+function deriveVoxelMouthState(t = 0, rmsLevel = 0) {
+  const rms = Math.max(0, Math.min(1, Number(rmsLevel) || 0));
+  if (rms <= 0.05) return 'closed';
+  const stepIdx = Math.max(0, Math.floor((Number(t) || 0) * 10));
+  const syllableMod = 0.72 + 0.36 * Math.abs(Math.sin(stepIdx * 2.17 + 0.4));
+  const eff = Math.max(0, Math.min(1, rms * syllableMod));
+  let code = eff >= 0.72 ? 3 : eff >= 0.28 ? 2 : 1;
+  if (stepIdx > 0 && (code === 2 || code === 3)) {
+    const prevMod = 0.72 + 0.36 * Math.abs(Math.sin((stepIdx - 1) * 2.17 + 0.4));
+    const prevEff = Math.max(0, Math.min(1, rms * prevMod));
+    const prevCode = prevEff >= 0.72 ? 3 : prevEff >= 0.28 ? 2 : 1;
+    if (prevCode === code && stepIdx % 2 === 1) {
+      code = 1;
+    }
+  }
+  return VOXEL_MOUTH_STATES[code];
+}
+
+function isVoxelBlinkAtTime(t = 0, periodSec = 3.2, blinkDurSec = 0.13) {
+  const sec = Math.max(0, Number(t) || 0);
+  if (sec < 0.4) return false;
+  return (sec % periodSec) >= (periodSec - blinkDurSec);
+}
+
 /**
- * Paint a crisp 32x32 pixel-art White Hair Boy face texture supporting swappable expressions.
+ * Paint a crisp 32x32 pixel-art White Hair Boy face texture supporting swappable expressions,
+ * live 4-state talking mouth (`closed | small | open | wide_o`), and closed-eyelid blink.
  */
-function paintFaceCanvas(canvas, expression = 'deadpan') {
-  const ctx = canvas.getContext('2d');
+export function drawFaceTexture(target, expression = 'deadpan', opts = {}) {
+  const ctx = typeof target?.getContext === 'function' ? target.getContext('2d') : target;
+  if (!ctx) return;
   ctx.imageSmoothingEnabled = false;
+
+  const blink = Boolean(opts.blink);
+  const mouthState = opts.mouthState ?? null;
 
   // Base warm pale skin
   drawPixelRect(ctx, 0, 0, 32, 32, '#F3DDD2');
@@ -75,8 +106,21 @@ function paintFaceCanvas(canvas, expression = 'deadpan') {
     drawPixelRect(ctx, 21, 10, 6, 2, '#8D7A72');
   }
 
-  // Eyes
-  if (expression === 'surprised') {
+  // Eyes (open vs closed-lid blink)
+  if (blink) {
+    // Smooth warm eyelid skin + subtle upper crease + dark sepia closed pixel lash
+    drawPixelRect(ctx, 5, 13, 7, 3, '#EED3C6');
+    drawPixelRect(ctx, 6, 13, 5, 1, '#D7B3A4');
+    drawPixelRect(ctx, 5, 15, 7, 1, '#2A1A17');
+    drawPixelRect(ctx, 6, 16, 5, 1, '#2A1A17');
+    drawPixelRect(ctx, 5, 17, 7, 1, '#5C3A36');
+
+    drawPixelRect(ctx, 20, 13, 7, 3, '#EED3C6');
+    drawPixelRect(ctx, 21, 13, 5, 1, '#D7B3A4');
+    drawPixelRect(ctx, 20, 15, 7, 1, '#2A1A17');
+    drawPixelRect(ctx, 21, 16, 5, 1, '#2A1A17');
+    drawPixelRect(ctx, 20, 17, 7, 1, '#5C3A36');
+  } else if (expression === 'surprised') {
     // Wide open surprised eyes
     drawPixelRect(ctx, 5, 12, 7, 5, '#211917');
     drawPixelRect(ctx, 6, 13, 5, 3, '#FAF8F6');
@@ -110,20 +154,39 @@ function paintFaceCanvas(canvas, expression = 'deadpan') {
     drawPixelRect(ctx, 20, 17, 7, 1, '#5C3A36');
   }
 
-  // Mouth
-  if (expression === 'surprised') {
-    drawPixelRect(ctx, 14, 24, 4, 3, '#3B2320');
-    drawPixelRect(ctx, 15, 25, 2, 1, '#B4534A');
-  } else if (expression === 'smirk') {
-    drawPixelRect(ctx, 13, 25, 4, 1, '#3B2320');
-    drawPixelRect(ctx, 17, 24, 2, 1, '#3B2320');
-  } else if (expression === 'skeptical') {
-    drawPixelRect(ctx, 13, 25, 4, 1, '#3B2320');
-    drawPixelRect(ctx, 17, 24, 1, 1, '#3B2320');
-  } else {
-    // Classic deadpan flat mouth
-    drawPixelRect(ctx, 13, 25, 6, 1, '#3B2320');
+  // Mouth: live lip-sync states take precedence when supplied
+  if (mouthState === 'small') {
+    drawPixelRect(ctx, 14, 24, 4, 2, '#3B2320');
+    drawPixelRect(ctx, 15, 24, 2, 2, '#9E3D3A');
+  } else if (mouthState === 'open') {
+    drawPixelRect(ctx, 13, 23, 6, 4, '#3B2320');
+    drawPixelRect(ctx, 14, 24, 4, 2, '#7E2E30');
+    drawPixelRect(ctx, 15, 24, 2, 1, '#FAF5F0');
+    drawPixelRect(ctx, 15, 25, 2, 1, '#E38984');
+  } else if (mouthState === 'wide_o') {
+    drawPixelRect(ctx, 14, 23, 4, 5, '#3B2320');
+    drawPixelRect(ctx, 13, 24, 6, 3, '#3B2320');
+    drawPixelRect(ctx, 14, 24, 4, 3, '#7E2E30');
+    drawPixelRect(ctx, 15, 26, 2, 1, '#E38984');
+  } else if (mouthState === 'closed' || !mouthState) {
+    if (!mouthState && expression === 'surprised') {
+      drawPixelRect(ctx, 14, 24, 4, 3, '#3B2320');
+      drawPixelRect(ctx, 15, 25, 2, 1, '#B4534A');
+    } else if (expression === 'smirk') {
+      drawPixelRect(ctx, 13, 25, 4, 1, '#3B2320');
+      drawPixelRect(ctx, 17, 24, 2, 1, '#3B2320');
+    } else if (expression === 'skeptical') {
+      drawPixelRect(ctx, 13, 25, 4, 1, '#3B2320');
+      drawPixelRect(ctx, 17, 24, 1, 1, '#3B2320');
+    } else {
+      // Classic deadpan flat mouth
+      drawPixelRect(ctx, 13, 25, 6, 1, '#3B2320');
+    }
   }
+}
+
+function paintFaceCanvas(canvas, expression = 'deadpan', opts = {}) {
+  drawFaceTexture(canvas, expression, opts);
 }
 
 function makeTorsoTexture(THREE) {
@@ -207,7 +270,10 @@ export function buildVoxelWhiteHairBoy(threeArg = THREE_DEFAULT, opts = {}) {
   const faceCanvas = document.createElement('canvas');
   faceCanvas.width = 32;
   faceCanvas.height = 32;
-  paintFaceCanvas(faceCanvas, opts.expression ?? 'deadpan');
+  paintFaceCanvas(faceCanvas, opts.expression ?? 'deadpan', {
+    mouthState: opts.mouthState ?? null,
+    blink: Boolean(opts.blink),
+  });
   const faceTex = makeNearestTexture(faceCanvas, THREE);
   const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.76, metalness: 0.02 });
 
@@ -419,12 +485,37 @@ export function buildVoxelWhiteHairBoy(threeArg = THREE_DEFAULT, opts = {}) {
   accessories.hoodie = hoodieGroup;
 
   let currentExpr = opts.expression ?? 'deadpan';
+  let currentMouthState = opts.mouthState ?? null;
+  let currentBlink = Boolean(opts.blink);
   let currentAcc = 'none';
 
-  function setExpression(expr) {
-    if (!expr || expr === currentExpr) return;
-    currentExpr = expr;
-    paintFaceCanvas(faceCanvas, expr);
+  function setExpression(exprOrOpts, extraOpts = {}) {
+    let nextExpr = currentExpr;
+    let nextMouth = currentMouthState;
+    let nextBlink = currentBlink;
+
+    if (typeof exprOrOpts === 'string') {
+      if (exprOrOpts) nextExpr = exprOrOpts;
+      if (extraOpts && typeof extraOpts === 'object') {
+        if (extraOpts.mouthState !== undefined) nextMouth = extraOpts.mouthState;
+        if (typeof extraOpts.blink === 'boolean') nextBlink = extraOpts.blink;
+      }
+    } else if (exprOrOpts && typeof exprOrOpts === 'object') {
+      if (exprOrOpts.expression) nextExpr = exprOrOpts.expression;
+      if (exprOrOpts.mouthState !== undefined) nextMouth = exprOrOpts.mouthState;
+      if (typeof exprOrOpts.blink === 'boolean') nextBlink = exprOrOpts.blink;
+    }
+
+    if (nextExpr === currentExpr && nextMouth === currentMouthState && nextBlink === currentBlink) {
+      return;
+    }
+    currentExpr = nextExpr;
+    currentMouthState = nextMouth;
+    currentBlink = nextBlink;
+    paintFaceCanvas(faceCanvas, currentExpr, {
+      mouthState: currentMouthState,
+      blink: currentBlink,
+    });
     faceTex.needsUpdate = true;
   }
 
@@ -519,7 +610,12 @@ export function buildVoxelWhiteHairBoy(threeArg = THREE_DEFAULT, opts = {}) {
     setExpression,
     setAccessory,
     setPose,
-    getState: () => ({ expression: currentExpr, accessory: currentAcc }),
+    getState: () => ({
+      expression: currentExpr,
+      mouthState: currentMouthState ?? 'closed',
+      blink: currentBlink,
+      accessory: currentAcc,
+    }),
   };
 }
 
@@ -918,10 +1014,24 @@ export function createVoxelStudioScene(canvas, opts = {}) {
     if (!customMonitorSource) {
       drawDefaultMonitorScreen(t);
     }
+    const isObj = poseOrOpts && typeof poseOrOpts === 'object';
     const poseName = typeof poseOrOpts === 'string' ? poseOrOpts : (poseOrOpts.pose ?? 'point_monitor');
     boy.setPose(poseName, t);
-    if (poseOrOpts.expression) boy.setExpression(poseOrOpts.expression);
-    if (poseOrOpts.accessory) boy.setAccessory(poseOrOpts.accessory);
+
+    const nextRms = isObj ? (Number(poseOrOpts.rms) || 0) : 0;
+    const nextMouth = isObj && poseOrOpts.mouthState !== undefined
+      ? poseOrOpts.mouthState
+      : (nextRms > 0.05 ? deriveVoxelMouthState(t, nextRms) : 'closed');
+    const nextBlink = isObj && typeof poseOrOpts.blink === 'boolean'
+      ? poseOrOpts.blink
+      : ((isObj && poseOrOpts.enableBlink === false) ? false : isVoxelBlinkAtTime(t));
+
+    boy.setExpression({
+      expression: isObj && poseOrOpts.expression ? poseOrOpts.expression : undefined,
+      mouthState: nextMouth,
+      blink: nextBlink,
+    });
+    if (isObj && poseOrOpts.accessory) boy.setAccessory(poseOrOpts.accessory);
 
     const frame = getBaseFraming(currentAspect);
     const orbitX = poseOrOpts.orbitX ?? Math.sin(t * 0.7) * 0.22;

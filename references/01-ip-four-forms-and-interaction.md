@@ -11,17 +11,18 @@ All character appearances derive from **White Hair Boy** (`assets/ip/master/hero
 Choose the form that best serves the beat—never force a form where it doesn't add clarity or charm:
 
 1. **`2d_actor/` (`ipForm: "2d_interactive"`)**
-   - HD transparent poses **plus scene-specific bespoke UI-interactive poses** generated from `turnaround_sheet.jpg`.
-   - **Generation & Keying Pipeline**: `垫图 (turnaround_sheet.jpg) → 绿幕生图 → scripts/key_sprite.py 精准抠图` (clean alpha edges, zero green spill).
-   - **Rule**: Never leave a 2D sprite stiffly standing in a corner ("站桩"). If a 2D character is on screen, it must physically interact with the 2.5D UI or props.
+   - HD transparent poses **plus scene-specific bespoke UI-interactive poses** generated from `turnaround_sheet.jpg`, paired with **VO-driven 4-state talking mouth layers (`assets/ip/mouths/mouth_{closed,small,open,wide_o}.png`) and pixel-exact `*_blink.png` closed-eye layers** calibrated in `assets/ip/ip_manifest.json`.
+   - **Generation, Keying & Lip-Sync Pipeline**: `垫图 (turnaround_sheet.jpg) → 绿幕生图 → scripts/key_sprite.py 精准抠图 → scripts/build_ip_lipsync_rig.py 标定嘴型锚点与眨眼层`. Extract per-frame VO mouth codes via `scripts/extract_lipsync.py` and render via `createSpeaking2DActor`.
+   - **Rule**: Never leave a 2D sprite stiffly standing in a corner ("站桩") or frozen mute while VO speaks.
 2. **`pip_badge/` (`ipForm: "pip_badge"`)**
-   - 8-expression circular voice-reactive corner avatar.
+   - 8-expression circular voice-reactive corner avatar (`createAvatarBadgePIP`) with **live 4-state talking mouth overlay + jaw squash-stretch + natural ~3.2s blinking (`*_blink.png`) + 4 RMS audio bars**.
    - Use **only when helpful** (e.g., long screencasts or dense multi-window layouts where a full actor would block UI); **exit cleanly** when full-bleed evidence or 3D takes over.
 3. **`head_hand/` (`ipForm: "head_hand"`)**
-   - Minimal big-head (same White Hair Boy head) + code-driven sketchy elastic arms/hands (`engine/head_hand_rig.js`).
-   - Ideal for fast, playful, zero-cost physical interaction with cards, equations, sliders, and screenshots (陈与小金 style).
+   - **Unified Procedural Ink-Outline Chibi Mascot ("白发团子 · 一体轮廓弹性体")** in `engine/head_hand_rig.js` + pure-Python twin `scripts/draw_mascot_outline.py` (inspired by 陈与小金's single-silhouette Python outline aesthetic).
+   - Single cohesive hand-wobbled `#2A1E1A` ink silhouette with White Hair Boy's messy silver-white hair crown, tired icy-blue gaze-tracking eyes, natural blink, coral blush, black stud earrings, **live 4-state talking mouth**, tiny stubby legs, and elastic stretchy arms + editorial props (pencil, beret, top hat, umbrella, magnifier, flag).
+   - **HARD BAN**: Never chop a shaded raster anime head and glue it onto a crude vector stickman torso ("严禁砍头拼身子"). Keep outline weight and fill treatment 100% unified!
 4. **`voxel_3d/` (`ipForm: "voxel_3d"`)**
-   - Minecraft-style blocky 3D voxel White Hair Boy (`engine/voxel_character.js` in Three.js, with one-switch upgrade to `scripts/voxel_blender.py` in Blender 4.5 for flagship lighting/physics).
+   - Minecraft-style blocky 3D voxel White Hair Boy (`engine/voxel_character.js` in Three.js with live 32×32 pixel lip-sync `mouthState` & `blink`, or one-switch upgrade to `scripts/voxel_blender.py` in Blender 4.5 for flagship lighting/physics).
 
 ## Physical UI Interaction Grammar (Illustrative, Never Rigid!)
 

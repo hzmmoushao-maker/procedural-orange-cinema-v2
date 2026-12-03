@@ -1,5 +1,5 @@
 {
-  "$schema_version": "2.0",
+  "$schema_version": "2.1",
   "character": {
     "id": "white_hair_boy",
     "name": "White Hair Boy",
@@ -33,23 +33,127 @@
       "interactivePoses": {
         "card_toss": {
           "path": "assets/ip/2d_actor/act_card_toss.png",
-          "anchor": [0.82, 0.36],
+          "anchor": [
+            0.82,
+            0.36
+          ],
           "technique": "Anchor Prop Handoff: tosses/slides a Blaze Orange card into the 2.5D tabletop"
         },
         "window_peek": {
           "path": "assets/ip/2d_actor/act_window_peek.png",
-          "anchor": [0.50, 0.96],
+          "anchor": [
+            0.5,
+            0.96
+          ],
           "technique": "4-Layer Z-Sandwich: grips horizontal top edge of a browser/code card and peeks over"
         },
         "drag_pull": {
           "path": "assets/ip/2d_actor/act_drag_pull.png",
-          "anchor": [0.92, 0.44],
+          "anchor": [
+            0.92,
+            0.44
+          ],
           "technique": "Anchor Prop Handoff: leans back and pulls a webpage, chart, or timeline edge across screen"
         },
         "magnifier": {
           "path": "assets/ip/2d_actor/act_magnifier.png",
-          "anchor": [0.27, 0.46],
+          "anchor": [
+            0.27,
+            0.46
+          ],
           "technique": "Transparent keyed lens reveals live zoomed real document/code behind the glass"
+        }
+      },
+      "rigSpecs": {
+        "front": {
+          "path": "assets/ip/2d_actor/front.png",
+          "blinkPath": "assets/ip/2d_actor/front_blink.png",
+          "mouthAnchor": {
+            "x": 0.422,
+            "y": 0.231,
+            "widthRatio": 0.155,
+            "rotateDeg": -3.5
+          }
+        },
+        "acc_headphones": {
+          "path": "assets/ip/2d_actor/acc_headphones.png",
+          "blinkPath": "assets/ip/2d_actor/acc_headphones_blink.png",
+          "mouthAnchor": {
+            "x": 0.436,
+            "y": 0.355,
+            "widthRatio": 0.15,
+            "rotateDeg": -3.5
+          }
+        },
+        "acc_glasses_coffee": {
+          "path": "assets/ip/2d_actor/acc_glasses_coffee.png",
+          "blinkPath": "assets/ip/2d_actor/acc_glasses_coffee_blink.png",
+          "mouthAnchor": {
+            "x": 0.452,
+            "y": 0.356,
+            "widthRatio": 0.155,
+            "rotateDeg": -3.5
+          }
+        },
+        "acc_hoodie": {
+          "path": "assets/ip/2d_actor/acc_hoodie.png",
+          "blinkPath": "assets/ip/2d_actor/acc_hoodie_blink.png",
+          "mouthAnchor": {
+            "x": 0.454,
+            "y": 0.358,
+            "widthRatio": 0.195,
+            "rotateDeg": -3.0
+          }
+        },
+        "acc_lanyard_tablet": {
+          "path": "assets/ip/2d_actor/acc_lanyard_tablet.png",
+          "blinkPath": "assets/ip/2d_actor/acc_lanyard_tablet_blink.png",
+          "mouthAnchor": {
+            "x": 0.412,
+            "y": 0.372,
+            "widthRatio": 0.155,
+            "rotateDeg": -3.5
+          }
+        },
+        "act_card_toss": {
+          "path": "assets/ip/2d_actor/act_card_toss.png",
+          "blinkPath": "assets/ip/2d_actor/act_card_toss_blink.png",
+          "mouthAnchor": {
+            "x": 0.395,
+            "y": 0.302,
+            "widthRatio": 0.158,
+            "rotateDeg": -8.0
+          }
+        },
+        "act_drag_pull": {
+          "path": "assets/ip/2d_actor/act_drag_pull.png",
+          "blinkPath": "assets/ip/2d_actor/act_drag_pull_blink.png",
+          "mouthAnchor": {
+            "x": 0.332,
+            "y": 0.302,
+            "widthRatio": 0.16,
+            "rotateDeg": -10.0
+          }
+        },
+        "act_magnifier": {
+          "path": "assets/ip/2d_actor/act_magnifier.png",
+          "blinkPath": "assets/ip/2d_actor/act_magnifier_blink.png",
+          "mouthAnchor": {
+            "x": 0.415,
+            "y": 0.478,
+            "widthRatio": 0.14,
+            "rotateDeg": -2.0
+          }
+        },
+        "act_window_peek": {
+          "path": "assets/ip/2d_actor/act_window_peek.png",
+          "blinkPath": "assets/ip/2d_actor/act_window_peek_blink.png",
+          "mouthAnchor": {
+            "x": 0.47,
+            "y": 0.831,
+            "widthRatio": 0.118,
+            "rotateDeg": -2.0
+          }
         }
       }
     },
@@ -64,6 +168,88 @@
         "surprised": "assets/ip/pip_badge/surprised_avatar.png",
         "skeptical": "assets/ip/pip_badge/skeptical_avatar.png",
         "faint_smile": "assets/ip/pip_badge/faint_smile_avatar.png"
+      },
+      "rigSpecs": {
+        "neutral": {
+          "path": "assets/ip/pip_badge/neutral_avatar.png",
+          "blinkPath": "assets/ip/pip_badge/neutral_avatar_blink.png",
+          "mouthAnchor": {
+            "x": 0.461,
+            "y": 0.75,
+            "widthRatio": 0.23,
+            "rotateDeg": -2.0
+          }
+        },
+        "drowsy": {
+          "path": "assets/ip/pip_badge/drowsy_avatar.png",
+          "blinkPath": "assets/ip/pip_badge/drowsy_avatar_blink.png",
+          "mouthAnchor": {
+            "x": 0.461,
+            "y": 0.744,
+            "widthRatio": 0.24,
+            "rotateDeg": -2.0
+          }
+        },
+        "embarrassed": {
+          "path": "assets/ip/pip_badge/embarrassed_avatar.png",
+          "blinkPath": "assets/ip/pip_badge/embarrassed_avatar_blink.png",
+          "mouthAnchor": {
+            "x": 0.466,
+            "y": 0.738,
+            "widthRatio": 0.26,
+            "rotateDeg": -2.0
+          }
+        },
+        "annoyed": {
+          "path": "assets/ip/pip_badge/annoyed_avatar.png",
+          "blinkPath": "assets/ip/pip_badge/annoyed_avatar_blink.png",
+          "mouthAnchor": {
+            "x": 0.48,
+            "y": 0.722,
+            "widthRatio": 0.28,
+            "rotateDeg": -3.0
+          }
+        },
+        "surprised": {
+          "path": "assets/ip/pip_badge/surprised_avatar.png",
+          "blinkPath": "assets/ip/pip_badge/surprised_avatar_blink.png",
+          "mouthAnchor": {
+            "x": 0.472,
+            "y": 0.736,
+            "widthRatio": 0.23,
+            "rotateDeg": -2.0
+          }
+        },
+        "skeptical": {
+          "path": "assets/ip/pip_badge/skeptical_avatar.png",
+          "blinkPath": "assets/ip/pip_badge/skeptical_avatar_blink.png",
+          "mouthAnchor": {
+            "x": 0.464,
+            "y": 0.732,
+            "widthRatio": 0.23,
+            "rotateDeg": -2.0
+          }
+        },
+        "yawning": {
+          "path": "assets/ip/pip_badge/yawning_avatar.png",
+          "blinkPath": "assets/ip/pip_badge/yawning_avatar_blink.png",
+          "mouthAnchor": {
+            "x": 0.476,
+            "y": 0.708,
+            "widthRatio": 0.29,
+            "rotateDeg": -2.0
+          }
+        },
+        "faint_smile": {
+          "path": "assets/ip/pip_badge/faint_smile_avatar.png",
+          "blinkPath": "assets/ip/pip_badge/faint_smile_avatar_blink.png",
+          "mouthAnchor": {
+            "x": 0.48,
+            "y": 0.706,
+            "widthRatio": 0.3,
+            "rotateDeg": -2.0
+          }
+        }
       }
     },
     "head_hand": {
@@ -89,6 +275,19 @@
         "blender_dark": "assets/ip/voxel_3d/preview_blender_dark.png",
         "threejs_stage": "assets/ip/voxel_3d/preview_threejs.png"
       }
+    }
+  },
+  "mouths": {
+    "aspect": [
+      256,
+      192
+    ],
+    "upperLipAnchorY": 0.3125,
+    "states": {
+      "closed": "assets/ip/mouths/mouth_closed.png",
+      "small": "assets/ip/mouths/mouth_small.png",
+      "open": "assets/ip/mouths/mouth_open.png",
+      "wide_o": "assets/ip/mouths/mouth_wide_o.png"
     }
   }
 }

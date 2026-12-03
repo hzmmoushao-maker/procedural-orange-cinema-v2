@@ -253,6 +253,7 @@
       animatePropHandoff,
       createFrostedTheoryDrawer,
       createAvatarBadgePIP,
+      createSpeaking2DActor,
     } from './ip_interaction.js';
     import { createVoxelStudioScene } from './voxel_character.js';
 
@@ -293,19 +294,7 @@
     `;
     sandwich.backPlane.appendChild(bgMarkerCard);
 
-    // Plane 2 (z = 0): Head-Hand White Hair Boy Actor using REAL 1:1 keyed PNG heads
-    const IP_HEAD_MAP = {
-      deadpan: '../assets/ip/head_hand/neutral.png',
-      neutral: '../assets/ip/head_hand/neutral.png',
-      yawning: '../assets/ip/head_hand/yawning.png',
-      drowsy: '../assets/ip/head_hand/drowsy.png',
-      embarrassed: '../assets/ip/head_hand/embarrassed.png',
-      annoyed: '../assets/ip/head_hand/annoyed.png',
-      surprised: '../assets/ip/head_hand/surprised.png',
-      skeptical: '../assets/ip/head_hand/skeptical.png',
-      smirk: '../assets/ip/head_hand/faint_smile.png',
-      faint_smile: '../assets/ip/head_hand/faint_smile.png',
-    };
+    // Plane 2 (z = 0): Unified 陈与小金-style Procedural Outline Mascot ("白发团子")
     const IP_PIP_MAP = {
       deadpan: '../assets/ip/pip_badge/neutral_avatar.png',
       neutral: '../assets/ip/pip_badge/neutral_avatar.png',
@@ -318,38 +307,35 @@
       y: 2240,
       scale: 1.32,
       expression: 'deadpan',
-      expressionMap: IP_HEAD_MAP,
     });
     sandwich.bindActor(actor);
 
-    // Zero-站桩 2D Interactive Actor demo (peeking over Card 1 top edge + magnifier over code)
-    const peekActorImg = document.createElement('img');
-    peekActorImg.src = '../assets/ip/2d_actor/act_window_peek.png';
-    Object.assign(peekActorImg.style, {
-      position: 'absolute',
-      left: '2955px',
-      top: '1658px',
-      width: '320px',
-      height: 'auto',
-      display: 'none',
-      filter: 'drop-shadow(0 12px 22px rgba(20, 17, 14, 0.18))',
-      pointerEvents: 'none',
+    // Zero-站桩 Speaking 2D Interactive Actors (live lip-sync + blink + calibrated mouth anchors)
+    const peekActor = createSpeaking2DActor(sandwich.frontHandPlane, {
+      src: '../assets/ip/2d_actor/act_window_peek.png',
+      blinkSrc: '../assets/ip/2d_actor/act_window_peek_blink.png',
+      mouthDir: '../assets/ip/mouths',
+      mouthAnchor: { x: 0.470, y: 0.831, widthRatio: 0.118, rotateDeg: -2.0 },
+      width: 320,
+      height: 196,
+      x: 2955,
+      y: 1658,
+      calmIdle: true,
+      visible: false,
     });
-    sandwich.frontHandPlane.appendChild(peekActorImg);
 
-    const magnifierActorImg = document.createElement('img');
-    magnifierActorImg.src = '../assets/ip/2d_actor/act_magnifier.png';
-    Object.assign(magnifierActorImg.style, {
-      position: 'absolute',
-      left: '3180px',
-      top: '1855px',
-      width: '390px',
-      height: 'auto',
-      display: 'none',
-      filter: 'drop-shadow(0 18px 34px rgba(20, 17, 14, 0.24))',
-      pointerEvents: 'none',
+    const magnifierActor = createSpeaking2DActor(sandwich.frontHandPlane, {
+      src: '../assets/ip/2d_actor/act_magnifier.png',
+      blinkSrc: '../assets/ip/2d_actor/act_magnifier_blink.png',
+      mouthDir: '../assets/ip/mouths',
+      mouthAnchor: { x: 0.415, y: 0.478, widthRatio: 0.140, rotateDeg: -2.0 },
+      width: 390,
+      height: 431,
+      x: 3180,
+      y: 1855,
+      calmIdle: true,
+      visible: false,
     });
-    sandwich.frontHandPlane.appendChild(magnifierActorImg);
 
     // Plane 3 (z = +28): Active 2.5D UI Cards & Macro Document Sheet
     const card1 = document.createElement('div');
@@ -429,8 +415,11 @@
     const pipBadge = createAvatarBadgePIP(viewportEl, {
       corner: 'bottom-right',
       name: 'WHITE HAIR BOY',
-      size: 98,
+      size: 112,
       src: IP_PIP_MAP.deadpan,
+      mouthDir: '../assets/ip/mouths',
+      enableLipSync: true,
+      enableBlink: true,
     });
     pipBadge.setVisible(false);
 
@@ -520,8 +509,8 @@
       bgMarkerCard.style.display = (isCardBeat || is2DActorBeat) ? 'block' : 'none';
       docSheet.style.display = isDocBeat ? 'block' : 'none';
       actor.el.style.display = (isCardBeat || isDrawerBeat) ? 'block' : 'none';
-      peekActorImg.style.display = is2DActorBeat ? 'block' : 'none';
-      magnifierActorImg.style.display = is2DActorBeat ? 'block' : 'none';
+      peekActor.el.style.display = is2DActorBeat ? 'block' : 'none';
+      magnifierActor.el.style.display = is2DActorBeat ? 'block' : 'none';
 
       let camState = null;
 
@@ -543,6 +532,8 @@
           y: 2235,
           scale: 1.32,
           expression: t > 1.25 ? 'smirk' : t > 0.78 ? 'skeptical' : 'deadpan',
+          mouthState: (Math.floor(t * 6) % 3 === 0) ? 'open' : (Math.floor(t * 6) % 3 === 1 ? 'small' : 'closed'),
+          rms: 0.62,
           headTiltDeg: Math.sin(t * 2.5) * 3.5,
           walkPhase: walkP,
           idlePhase: t,
@@ -580,11 +571,15 @@
         const hlU = aeEase(clamp01((t - 2.45) / 0.9), 70, 20);
         docHl1.style.transform = `scaleX(${hlU.toFixed(4)})`;
 
-        // Corner PIP active (using real 1:1 keyed circular avatar)
+        // Corner PIP active (using real 1:1 keyed circular avatar + live talking mouth + natural blink)
         pipBadge.setVisible(true, 1);
-        pipBadge.update(t, 0.55 + 0.35 * Math.sin(t * 5.2), t > 3.1 ? IP_PIP_MAP.skeptical : IP_PIP_MAP.deadpan);
+        pipBadge.update(t, 0.72, {
+          src: t > 3.1 ? IP_PIP_MAP.skeptical : IP_PIP_MAP.deadpan,
+          mouthState: 'open',
+          blink: false,
+        });
       } else if (eff.mode === '2d_actor') {
-        hudLabelEl.textContent = 'BEAT 01B // 2D INTERACTIVE Z-SANDWICH · WINDOW PEEK + TRANSPARENT MAGNIFIER';
+        hudLabelEl.textContent = 'BEAT 01B // 2D INTERACTIVE SPEAKING RIG · LIP-SYNC + BLINK + MAGNIFIER';
         if (backdrop.mode !== 'daylight_paper') backdrop.setMode('daylight_paper');
         camState = {
           x: 3185,
@@ -601,6 +596,8 @@
         sandwich.applyDOF(camState);
         card1.style.opacity = '1';
         bgMarkerCard.style.opacity = '1';
+        peekActor.update(t, { mouthState: 'small', rms: 0.45, blink: false, visible: true });
+        magnifierActor.update(t, { mouthState: 'open', rms: 0.74, blink: false, visible: true });
       } else if (eff.mode === 'frosted_drawer') {
         hudLabelEl.textContent = 'BEAT 03 // VIDEO BACKDROP · FROSTED THEORY DRAWER + LIVE CURVE';
         if (backdrop.mode !== 'video_backdrop') backdrop.setMode('video_backdrop', { dimOpacity: 0.34, blurPx: 6 });
@@ -637,6 +634,8 @@
           y: actorY,
           scale: currentAspect === '16:9' ? 1.38 : 1.24,
           expression: 'surprised',
+          mouthState: 'wide_o',
+          rms: 0.82,
           idlePhase: t,
           rightHandTarget: [ptrX, ptrY + Math.sin(t * 4) * 10],
           rightHandMode: 'grip',
@@ -657,6 +656,9 @@
         voxelStudio.renderAt(t, {
           pose: localT > 1.2 ? 'hold_card' : 'point_monitor',
           expression: localT > 1.2 ? 'smirk' : 'deadpan',
+          mouthState: 'open',
+          rms: 0.68,
+          blink: false,
           accessory: isDay ? 'none' : 'headphones',
         });
         camState = {
@@ -692,10 +694,17 @@
       }
       const preloadUrls = [
         ...new Set([
-          ...Object.values(IP_HEAD_MAP),
           ...Object.values(IP_PIP_MAP),
+          '../assets/ip/pip_badge/neutral_avatar_blink.png',
+          '../assets/ip/pip_badge/skeptical_avatar_blink.png',
           '../assets/ip/2d_actor/act_window_peek.png',
+          '../assets/ip/2d_actor/act_window_peek_blink.png',
           '../assets/ip/2d_actor/act_magnifier.png',
+          '../assets/ip/2d_actor/act_magnifier_blink.png',
+          '../assets/ip/mouths/mouth_closed.png',
+          '../assets/ip/mouths/mouth_small.png',
+          '../assets/ip/mouths/mouth_open.png',
+          '../assets/ip/mouths/mouth_wide_o.png',
         ]),
       ];
       await Promise.all(

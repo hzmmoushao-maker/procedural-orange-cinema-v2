@@ -3,13 +3,127 @@
  *   - createInteractiveZSandwich : True 4-plane 3D Z-layering (backUI / ipBody / activeUI / frontHand)
  *   - animatePropHandoff         : Physical card detachment from IP hand to stage with spring & blur
  *   - createFrostedTheoryDrawer  : Cat-Senior frosted glass theory drawer + animated live vector curve
- *   - createAvatarBadgePIP       : Optional corner speaking badge with 4 Blaze Orange equalizer bars
+ *   - createAvatarBadgePIP       : Optional corner speaking badge with VO-driven 4-state lip-sync & blink
+ *   - createSpeaking2DActor      : Full 2D actor wrapper with lip-sync, natural blink & alive Lissajous idle
  */
 
 import { springEase, aeEase, clamp01, lerp, applyDepthBlur } from './camera25d.js';
 import { buildWhiteHairBoyHeadSVG } from './head_hand_rig.js';
 
 const BLAZE_ORANGE = '#F25114';
+const MOUTH_STATES = ['closed', 'small', 'open', 'wide_o'];
+
+const PIP_DEFAULT_ANCHORS = {
+  neutral: { x: 0.461, y: 0.750, widthRatio: 0.23, rotateDeg: -2.0 },
+  drowsy: { x: 0.461, y: 0.744, widthRatio: 0.24, rotateDeg: -2.0 },
+  embarrassed: { x: 0.466, y: 0.738, widthRatio: 0.26, rotateDeg: -2.0 },
+  annoyed: { x: 0.480, y: 0.722, widthRatio: 0.28, rotateDeg: -3.0 },
+  surprised: { x: 0.472, y: 0.736, widthRatio: 0.23, rotateDeg: -2.0 },
+  skeptical: { x: 0.464, y: 0.732, widthRatio: 0.23, rotateDeg: -2.0 },
+  yawning: { x: 0.476, y: 0.708, widthRatio: 0.29, rotateDeg: -2.0 },
+  faint_smile: { x: 0.480, y: 0.706, widthRatio: 0.30, rotateDeg: -2.0 },
+};
+
+const ACTOR_DEFAULT_ANCHORS = {
+  front: { x: 0.422, y: 0.231, widthRatio: 0.155, rotateDeg: -3.5 },
+  acc_headphones: { x: 0.436, y: 0.355, widthRatio: 0.150, rotateDeg: -3.5 },
+  acc_glasses_coffee: { x: 0.452, y: 0.356, widthRatio: 0.155, rotateDeg: -3.5 },
+  acc_hoodie: { x: 0.454, y: 0.358, widthRatio: 0.195, rotateDeg: -3.0 },
+  acc_lanyard_tablet: { x: 0.412, y: 0.372, widthRatio: 0.155, rotateDeg: -3.5 },
+  act_card_toss: { x: 0.395, y: 0.302, widthRatio: 0.158, rotateDeg: -8.0 },
+  act_drag_pull: { x: 0.332, y: 0.302, widthRatio: 0.160, rotateDeg: -10.0 },
+  act_magnifier: { x: 0.415, y: 0.478, widthRatio: 0.140, rotateDeg: -2.0 },
+  act_window_peek: { x: 0.470, y: 0.831, widthRatio: 0.118, rotateDeg: -2.0 },
+};
+
+function isImagePath(val) {
+  return typeof val === 'string' && (val.includes('/') || val.includes('.') || val.startsWith('data:'));
+}
+
+function inferBlinkSrc(src) {
+  if (!isImagePath(src) || src.startsWith('data:')) return null;
+  if (src.endsWith('_blink.png')) return src;
+  if (src.endsWith('.png')) return src.slice(0, -4) + '_blink.png';
+  return null;
+}
+
+function inferAnchorFromSrc(src, table, fallback) {
+  if (typeof src !== 'string') return fallback;
+  const fname = src.split('/').pop()?.split('?')[0] ?? '';
+  const stem = fname.replace(/_avatar(_blink)?\.png$/i, '').replace(/(_blink)?\.png$/i, '');
+  return table[stem] ?? fallback;
+}
+
+export function deriveMouthStateFromRms(t = 0, rmsLevel = 0) {
+  const rms = clamp01(rmsLevel);
+  if (rms < 0.045) return 'closed';
+  const stepIdx = Math.max(0, Math.floor((Number(t) || 0) * 10));
+  const syllableMod = 0.72 + 0.36 * Math.abs(Math.sin(stepIdx * 2.17 + 0.4));
+  const eff = clamp01(rms * syllableMod);
+  let code = eff >= 0.72 ? 3 : eff >= 0.28 ? 2 : 1;
+  // Deterministic 1-step flap dip between repeated open/wide_o syllables so the jaw visibly moves
+  if (stepIdx > 0 && (code === 2 || code === 3)) {
+    const prevMod = 0.72 + 0.36 * Math.abs(Math.sin((stepIdx - 1) * 2.17 + 0.4));
+    const prevEff = clamp01(rms * prevMod);
+    const prevCode = prevEff >= 0.72 ? 3 : prevEff >= 0.28 ? 2 : 1;
+    if (prevCode === code && stepIdx % 2 === 1) {
+      code = 1;
+    }
+  }
+  return MOUTH_STATES[code];
+}
+
+export function isNaturalBlinkAtTime(t = 0, periodSec = 3.2, blinkDurSec = 0.13) {
+  const sec = Math.max(0, Number(t) || 0);
+  if (sec < 0.4) return false;
+  return (sec % periodSec) >= (periodSec - blinkDurSec);
+}
+
+function createMouthStack(mouthDir, anchor) {
+  const dir = String(mouthDir || '../assets/ip/mouths').replace(/\/+$/, '');
+  const imgs = {};
+  for (const state of MOUTH_STATES) {
+    const img = document.createElement('img');
+    img.src = `${dir}/mouth_${state}.png`;
+    img.alt = '';
+    img.draggable = false;
+    Object.assign(img.style, {
+      position: 'absolute',
+      left: `${(anchor.x * 100).toFixed(3)}%`,
+      top: `${(anchor.y * 100).toFixed(3)}%`,
+      width: `${(anchor.widthRatio * 100).toFixed(3)}%`,
+      aspectRatio: '256 / 192',
+      height: 'auto',
+      transformOrigin: '50% 31.25%',
+      transform: `translate(-50%, -31.25%) rotate(${anchor.rotateDeg ?? 0}deg)`,
+      opacity: state === 'closed' ? '1' : '0',
+      pointerEvents: 'none',
+      userSelect: 'none',
+      display: 'block',
+    });
+    imgs[state] = img;
+  }
+  return imgs;
+}
+
+function updateMouthStack(mouthImgs, anchor, activeMouth, rmsLevel, enabled) {
+  const level = clamp01(rmsLevel);
+  const jawStretchY = !enabled || activeMouth === 'closed' ? 1 : 1 + level * 0.035;
+  const jawSquashX = !enabled || activeMouth === 'closed' ? 1 : 1 - level * 0.014;
+  const rot = anchor.rotateDeg ?? 0;
+
+  for (const state of MOUTH_STATES) {
+    const img = mouthImgs[state];
+    if (!img) continue;
+    img.style.left = `${(anchor.x * 100).toFixed(3)}%`;
+    img.style.top = `${(anchor.y * 100).toFixed(3)}%`;
+    img.style.width = `${(anchor.widthRatio * 100).toFixed(3)}%`;
+    img.style.transform =
+      `translate(-50%, -31.25%) rotate(${rot}deg) ` +
+      `scale(${jawSquashX.toFixed(4)}, ${jawStretchY.toFixed(4)})`;
+    img.style.opacity = enabled && state === activeMouth ? '1' : '0';
+  }
+}
 
 function makePlaneEl(className, zPx, worldW, worldH, existingEl = null) {
   const plane = existingEl ?? document.createElement('div');
@@ -336,7 +450,7 @@ export function createFrostedTheoryDrawer(container, opts = {}) {
 
 /**
  * Optional Corner Voice PIP Badge with White Hair Boy portrait, Blaze Orange live ring,
- * 4 audio equalizer bars, and deterministic speech-driven spring bounce.
+ * 4 audio equalizer bars, VO-driven 4-state talking lip-sync, natural blink, and jaw squash/stretch.
  */
 export function createAvatarBadgePIP(container, opts = {}) {
   const corner = opts.corner ?? 'bottom-right';
@@ -344,6 +458,9 @@ export function createAvatarBadgePIP(container, opts = {}) {
   const size = opts.size ?? 108;
   const name = opts.name ?? 'WHITE HAIR BOY';
   const margin = opts.margin ?? 28;
+  const mouthDir = opts.mouthDir ?? '../assets/ip/mouths';
+  const enableLipSync = opts.enableLipSync !== false;
+  const enableBlink = opts.enableBlink !== false;
 
   const badge = document.createElement('div');
   badge.className = 'poc-avatar-pip';
@@ -377,6 +494,7 @@ export function createAvatarBadgePIP(container, opts = {}) {
 
   const portraitCircle = document.createElement('div');
   Object.assign(portraitCircle.style, {
+    position: 'relative',
     width: '100%',
     height: '100%',
     borderRadius: '50%',
@@ -389,18 +507,91 @@ export function createAvatarBadgePIP(container, opts = {}) {
     boxSizing: 'border-box',
   });
 
-  function renderPortrait(exprOrSrc) {
-    if (exprOrSrc && (exprOrSrc.includes('/') || exprOrSrc.includes('.') || exprOrSrc.startsWith('data:'))) {
-      portraitCircle.innerHTML = `<img src="${exprOrSrc}" alt="${name}" style="width:100%;height:100%;object-fit:cover;display:block;"/>`;
+  let activeAnchor = opts.mouthAnchor
+    ? { ...PIP_DEFAULT_ANCHORS.neutral, ...opts.mouthAnchor }
+    : { ...inferAnchorFromSrc(opts.src, PIP_DEFAULT_ANCHORS, PIP_DEFAULT_ANCHORS.neutral) };
+  let explicitAnchor = Boolean(opts.mouthAnchor);
+  let activeBlinkSrc = enableBlink ? (opts.blinkSrc ?? inferBlinkSrc(opts.src)) : null;
+  let isImageMode = false;
+
+  // Pre-build image rig layers (base, blink, 4 mouths) inside portraitStage
+  const portraitStage = document.createElement('div');
+  Object.assign(portraitStage.style, {
+    position: 'relative',
+    width: '100%',
+    height: '100%',
+    pointerEvents: 'none',
+  });
+
+  const baseImg = document.createElement('img');
+  baseImg.alt = name;
+  baseImg.draggable = false;
+  Object.assign(baseImg.style, {
+    position: 'absolute',
+    inset: '0',
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
+    opacity: '1',
+  });
+
+  const blinkImg = document.createElement('img');
+  blinkImg.alt = '';
+  blinkImg.draggable = false;
+  Object.assign(blinkImg.style, {
+    position: 'absolute',
+    inset: '0',
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
+    opacity: '0',
+    pointerEvents: 'none',
+  });
+
+  const mouthImgs = createMouthStack(mouthDir, activeAnchor);
+  portraitStage.append(baseImg, blinkImg, ...MOUTH_STATES.map((s) => mouthImgs[s]));
+
+  const svgWrap = document.createElement('div');
+  Object.assign(svgWrap.style, {
+    width: '100%',
+    height: '100%',
+    display: 'none',
+  });
+  portraitCircle.append(portraitStage, svgWrap);
+
+  function renderPortrait(exprOrSrc, customBlinkSrc = null, customAnchor = null) {
+    if (isImagePath(exprOrSrc)) {
+      isImageMode = true;
+      portraitStage.style.display = 'block';
+      svgWrap.style.display = 'none';
+      if (baseImg.getAttribute('src') !== exprOrSrc) {
+        baseImg.src = exprOrSrc;
+      }
+      const nextBlink = enableBlink ? (customBlinkSrc ?? inferBlinkSrc(exprOrSrc)) : null;
+      activeBlinkSrc = nextBlink;
+      if (nextBlink && blinkImg.getAttribute('src') !== nextBlink) {
+        blinkImg.src = nextBlink;
+      }
+      if (customAnchor) {
+        activeAnchor = { ...PIP_DEFAULT_ANCHORS.neutral, ...customAnchor };
+      } else if (!explicitAnchor) {
+        activeAnchor = { ...inferAnchorFromSrc(exprOrSrc, PIP_DEFAULT_ANCHORS, PIP_DEFAULT_ANCHORS.neutral) };
+      }
     } else {
+      isImageMode = false;
+      portraitStage.style.display = 'none';
+      svgWrap.style.display = 'block';
       const expr = exprOrSrc || opts.expression || 'deadpan';
-      portraitCircle.innerHTML = `
+      svgWrap.innerHTML = `
         <svg viewBox="-82 -86 164 156" width="100%" height="100%" style="display:block;">
           ${buildWhiteHairBoyHeadSVG(expr)}
         </svg>`;
     }
   }
-  renderPortrait(opts.src ?? opts.expression ?? 'deadpan');
+
+  renderPortrait(opts.src ?? opts.expression ?? 'deadpan', opts.blinkSrc ?? null, opts.mouthAnchor ?? null);
   ringWrap.appendChild(portraitCircle);
 
   // Equalizer pill with 4 crisp Blaze Orange bars
@@ -449,7 +640,7 @@ export function createAvatarBadgePIP(container, opts = {}) {
 
   eqPill.append(barsWrap, labelEl);
   badge.append(ringWrap, eqPill);
-  container.appendChild(badge);
+  if (container) container.appendChild(badge);
 
   let currentExprKey = opts.src ?? opts.expression ?? 'deadpan';
   let visible = opts.visible ?? true;
@@ -460,14 +651,48 @@ export function createAvatarBadgePIP(container, opts = {}) {
     badge.style.opacity = visible ? String(clamp01(fade)) : '0';
   }
 
-  function update(t = 0, rmsLevel = 0.35, exprSrc = null) {
+  function update(t = 0, rmsLevel = 0.35, exprOrOpts = null) {
     if (!visible) return;
-    if (exprSrc && exprSrc !== currentExprKey) {
-      currentExprKey = exprSrc;
-      renderPortrait(exprSrc);
+
+    let nextSrc = null;
+    let nextBlinkSrc = null;
+    let nextAnchor = null;
+    let explicitMouth = null;
+    let explicitBlink = null;
+
+    if (typeof exprOrOpts === 'string') {
+      nextSrc = exprOrOpts;
+    } else if (exprOrOpts && typeof exprOrOpts === 'object') {
+      nextSrc = exprOrOpts.src ?? null;
+      nextBlinkSrc = exprOrOpts.blinkSrc ?? null;
+      nextAnchor = exprOrOpts.mouthAnchor ?? null;
+      explicitMouth = exprOrOpts.mouthState ?? null;
+      if (typeof exprOrOpts.blink === 'boolean') explicitBlink = exprOrOpts.blink;
+    }
+
+    if (nextSrc && nextSrc !== currentExprKey) {
+      currentExprKey = nextSrc;
+      renderPortrait(nextSrc, nextBlinkSrc, nextAnchor);
+    } else if (nextAnchor) {
+      explicitAnchor = true;
+      activeAnchor = { ...PIP_DEFAULT_ANCHORS.neutral, ...nextAnchor };
     }
 
     const level = clamp01(rmsLevel);
+
+    if (isImageMode) {
+      const blinking = enableBlink && Boolean(activeBlinkSrc)
+        ? (explicitBlink !== null ? explicitBlink : isNaturalBlinkAtTime(t))
+        : false;
+      baseImg.style.opacity = blinking ? '0' : '1';
+      blinkImg.style.opacity = blinking ? '1' : '0';
+
+      const activeMouth = enableLipSync
+        ? (explicitMouth || deriveMouthStateFromRms(t, level))
+        : 'closed';
+      updateMouthStack(mouthImgs, activeAnchor, activeMouth, level, enableLipSync);
+    }
+
     // Speech-driven gentle spring bounce
     const bounceY = -Math.abs(Math.sin(t * 11.5)) * (5.5 * level);
     const scaleBoost = 1 + 0.045 * level * (0.5 + 0.5 * Math.sin(t * 16.0));
@@ -490,6 +715,176 @@ export function createAvatarBadgePIP(container, opts = {}) {
     setExpression: renderPortrait,
     destroy() {
       badge.remove();
+    },
+  };
+}
+
+/**
+ * Full-body / 2D Interactive Actor wrapper supporting:
+ *   - Calibrated `mouthAnchor` overlay with 4 preloaded mouth sprites (`closed | small | open | wide_o`)
+ *   - Jaw squash-and-stretch (`jawStretchY`, `jawSquashX`) driven by RMS
+ *   - Pixel-exact `_blink.png` eye blink layer
+ *   - Smooth Lissajous figure-8 alive idle motion + RMS speech bounce
+ */
+export function createSpeaking2DActor(container, opts = {}) {
+  const mouthDir = opts.mouthDir ?? '../assets/ip/mouths';
+  const enableLipSync = opts.enableLipSync !== false;
+  const enableBlink = opts.enableBlink !== false;
+
+  const root = document.createElement('div');
+  root.className = 'poc-speaking-2d-actor';
+  const defaultPos = (opts.x !== undefined || opts.y !== undefined) ? 'absolute' : 'relative';
+  Object.assign(root.style, {
+    position: opts.position ?? defaultPos,
+    display: 'inline-block',
+    pointerEvents: 'none',
+    transformOrigin: opts.transformOrigin ?? '50% 100%',
+    willChange: 'transform',
+  });
+  if (opts.x !== undefined) root.style.left = `${opts.x}px`;
+  if (opts.y !== undefined) root.style.top = `${opts.y}px`;
+  if (opts.height !== undefined) {
+    root.style.height = typeof opts.height === 'number' ? `${opts.height}px` : String(opts.height);
+  }
+  if (opts.width !== undefined) {
+    root.style.width = typeof opts.width === 'number' ? `${opts.width}px` : String(opts.width);
+  }
+  if (opts.zIndex !== undefined) root.style.zIndex = String(opts.zIndex);
+
+  const stage = document.createElement('div');
+  Object.assign(stage.style, {
+    position: 'relative',
+    display: 'inline-block',
+    height: opts.height !== undefined ? '100%' : 'auto',
+    width: opts.width !== undefined ? '100%' : 'auto',
+  });
+
+  const baseImg = document.createElement('img');
+  baseImg.alt = opts.name ?? 'White Hair Boy';
+  baseImg.draggable = false;
+  Object.assign(baseImg.style, {
+    display: 'block',
+    height: opts.height !== undefined ? '100%' : 'auto',
+    width: opts.width !== undefined ? '100%' : 'auto',
+    userSelect: 'none',
+    opacity: '1',
+  });
+
+  const blinkImg = document.createElement('img');
+  blinkImg.alt = '';
+  blinkImg.draggable = false;
+  Object.assign(blinkImg.style, {
+    position: 'absolute',
+    inset: '0',
+    width: '100%',
+    height: '100%',
+    objectFit: 'fill',
+    display: 'block',
+    userSelect: 'none',
+    opacity: '0',
+    pointerEvents: 'none',
+  });
+
+  let activeAnchor = opts.mouthAnchor
+    ? { ...ACTOR_DEFAULT_ANCHORS.front, ...opts.mouthAnchor }
+    : { ...inferAnchorFromSrc(opts.src, ACTOR_DEFAULT_ANCHORS, ACTOR_DEFAULT_ANCHORS.front) };
+  let activeBlinkSrc = null;
+  let flipX = Boolean(opts.flipX);
+  let calmIdleDefault = Boolean(opts.calmIdle);
+
+  const mouthImgs = createMouthStack(mouthDir, activeAnchor);
+  stage.append(baseImg, blinkImg, ...MOUTH_STATES.map((s) => mouthImgs[s]));
+  root.appendChild(stage);
+  if (container) container.appendChild(root);
+
+  function setPose(spriteCfg) {
+    const cfg = typeof spriteCfg === 'string' ? { src: spriteCfg } : (spriteCfg || {});
+    if (cfg.src) {
+      if (baseImg.getAttribute('src') !== cfg.src) {
+        baseImg.src = cfg.src;
+      }
+      const nextBlink = enableBlink ? (cfg.blinkSrc ?? inferBlinkSrc(cfg.src)) : null;
+      activeBlinkSrc = nextBlink;
+      if (nextBlink && blinkImg.getAttribute('src') !== nextBlink) {
+        blinkImg.src = nextBlink;
+      }
+      if (!cfg.mouthAnchor) {
+        activeAnchor = { ...inferAnchorFromSrc(cfg.src, ACTOR_DEFAULT_ANCHORS, activeAnchor) };
+      }
+    }
+    if (cfg.blinkSrc !== undefined) {
+      activeBlinkSrc = enableBlink ? cfg.blinkSrc : null;
+      if (activeBlinkSrc) blinkImg.src = activeBlinkSrc;
+    }
+    if (cfg.mouthAnchor) {
+      activeAnchor = { ...ACTOR_DEFAULT_ANCHORS.front, ...cfg.mouthAnchor };
+    }
+    if (typeof cfg.flipX === 'boolean') flipX = cfg.flipX;
+    if (typeof cfg.calmIdle === 'boolean') calmIdleDefault = cfg.calmIdle;
+    if (cfg.height !== undefined) {
+      root.style.height = typeof cfg.height === 'number' ? `${cfg.height}px` : String(cfg.height);
+      stage.style.height = '100%';
+      baseImg.style.height = '100%';
+    }
+    if (cfg.width !== undefined) {
+      root.style.width = typeof cfg.width === 'number' ? `${cfg.width}px` : String(cfg.width);
+      stage.style.width = '100%';
+      baseImg.style.width = '100%';
+    }
+    updateMouthStack(mouthImgs, activeAnchor, 'closed', 0, enableLipSync);
+  }
+
+  if (opts.src) {
+    setPose(opts);
+  }
+
+  function update(t = 0, state = {}) {
+    const st = typeof state === 'number' ? { rms: state } : (state || {});
+    if (st.src || st.mouthAnchor || st.blinkSrc) {
+      setPose(st);
+    }
+
+    const level = clamp01(st.rms ?? 0);
+    const calmIdle = st.calmIdle !== undefined ? Boolean(st.calmIdle) : calmIdleDefault;
+
+    const blinking = enableBlink && Boolean(activeBlinkSrc)
+      ? (typeof st.blink === 'boolean' ? st.blink : isNaturalBlinkAtTime(t))
+      : false;
+    baseImg.style.opacity = blinking ? '0' : '1';
+    blinkImg.style.opacity = blinking ? '1' : '0';
+
+    const activeMouth = enableLipSync
+      ? (st.mouthState || deriveMouthStateFromRms(t, level))
+      : 'closed';
+    updateMouthStack(mouthImgs, activeAnchor, activeMouth, level, enableLipSync);
+
+    // Lissajous figure-8 alive idle motion + subtle RMS speech bounce
+    const idleDx = calmIdle ? 0 : 3.2 * Math.sin(t * 2.1);
+    const idleDy = calmIdle ? 0 : 4.8 * Math.cos(t * 4.2);
+    const idleRotDeg = calmIdle ? 0 : 0.65 * Math.sin(t * 1.4);
+    const speechLift = -Math.abs(Math.sin(t * 11.5)) * (4.0 * level);
+    const speechScale = 1 + 0.018 * level * (0.5 + 0.5 * Math.sin(t * 15.0));
+
+    const dx = idleDx + (st.offsetX ?? 0);
+    const dy = idleDy + speechLift + (st.offsetY ?? 0);
+    const rot = idleRotDeg + (st.rotateDeg ?? 0);
+    const sx = (st.scale ?? 1) * speechScale * (flipX ? -1 : 1);
+    const sy = (st.scale ?? 1) * speechScale;
+
+    root.style.transform =
+      `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) ` +
+      `rotate(${rot.toFixed(2)}deg) ` +
+      `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+  }
+
+  update(0, { rms: 0, mouthState: 'closed', blink: false });
+
+  return {
+    el: root,
+    update,
+    setPose,
+    destroy() {
+      root.remove();
     },
   };
 }
